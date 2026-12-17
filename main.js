@@ -1,17 +1,30 @@
 'use strict';
 
 (() => {
-  // Mobile navigation toggle
-  const toggleBtn = document.getElementById('menu-toggle');
-  const nav = document.getElementById('nav');
-  if (toggleBtn && nav) {
-    toggleBtn.addEventListener('click', () => {
-      const isOpen = nav.classList.toggle('open');
-      toggleBtn.setAttribute('aria-expanded', String(isOpen));
+  // Full-screen NDC-style menu overlay
+  const menuBtn = document.getElementById('menu-toggle');
+  const overlay = document.getElementById('menu-overlay');
+
+  const setMenuOpen = (open) => {
+    document.body.classList.toggle('menu-open', open);
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', String(open));
+    if (overlay) overlay.setAttribute('aria-hidden', String(!open));
+  };
+
+  if (menuBtn && overlay) {
+    menuBtn.addEventListener('click', () => {
+      setMenuOpen(!document.body.classList.contains('menu-open'));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('menu-open')) {
+        setMenuOpen(false);
+        menuBtn.focus();
+      }
     });
   }
 
-  // Subtle editorial scroll reveal
+  // Gentle monograph scroll reveal
   const revealNodes = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver(
@@ -23,65 +36,58 @@
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+      { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
     );
     revealNodes.forEach((node) => revealObserver.observe(node));
   } else {
     revealNodes.forEach((node) => node.classList.add('is-in'));
   }
 
-  // Active section highlight on left architectural rail pills
-  const sections = document.querySelectorAll('section[data-section]');
-  if ('IntersectionObserver' in window && sections.length) {
-    const sectionObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const pill = entry.target.querySelector('.rail-pill');
-          if (!pill) return;
-          if (entry.isIntersecting) {
-            document.querySelectorAll('.rail-pill.is-active').forEach((p) => p.classList.remove('is-active'));
-            pill.classList.add('is-active');
-          }
-        });
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: 0 }
-    );
-    sections.forEach((sec) => sectionObserver.observe(sec));
-  }
+  // Kinetic left single-hair architectural rail (tracks scroll progress + section label + dark band inversion)
+  const rail = document.getElementById('index-rail');
+  const pill = document.getElementById('index-pill');
+  const sections = Array.from(document.querySelectorAll('section[data-label]'));
 
-  // Floating CTA dock visibility (matches original behavior)
-  const dock = document.getElementById('cta-dock');
-  const ctaRows = document.querySelectorAll('[data-cta-row]');
-  if (dock) {
-    const visibleCtas = new Set();
-    let scrolledPast = false;
+  if (rail && pill && sections.length) {
+    let rafId = null;
 
-    const updateDock = () => {
-      const shouldShow = scrolledPast && visibleCtas.size === 0;
-      dock.classList.toggle('is-visible', shouldShow);
-      dock.setAttribute('aria-hidden', String(!shouldShow));
+    const syncRail = () => {
+      rafId = null;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+
+      // Move pill gently along the vertical 1px line
+      const trackHeight = Math.max(0, rail.clientHeight - pill.offsetHeight);
+      pill.style.top = `${Math.round(progress * trackHeight)}px`;
+
+      // Determine active section at upper-third viewport line
+      const probeY = window.scrollY + window.innerHeight * 0.34;
+      let active = sections[0];
+      for (const sec of sections) {
+        if (sec.offsetTop <= probeY) {
+          active = sec;
+        }
+      }
+
+      const label = active.getAttribute('data-label') || 'Главная';
+      if (pill.textContent !== label) {
+        pill.textContent = label;
+      }
+      pill.setAttribute('href', `#${active.id}`);
+
+      // Adapt rail colors cleanly over the dark "Наши медиа" band
+      const isDark = active.getAttribute('data-theme') === 'dark';
+      rail.classList.toggle('is-dark', isDark);
     };
 
-    if ('IntersectionObserver' in window && ctaRows.length) {
-      const ctaObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            visibleCtas.add(entry.target);
-          } else {
-            visibleCtas.delete(entry.target);
-          }
-        });
-        updateDock();
-      });
-      ctaRows.forEach((row) => ctaObserver.observe(row));
-    }
-
-    const onScroll = () => {
-      scrolledPast = window.scrollY > window.innerHeight * 0.6;
-      updateDock();
+    const scheduleSync = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(syncRail);
+      }
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    window.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
+    syncRail();
   }
 })();
