@@ -159,6 +159,7 @@ ul, ol { list-style: none; }
 }
 .logos img { height: 30px; width: auto; max-width: 118px; object-fit: contain; filter: grayscale(1); opacity: .72; transition: filter .25s, opacity .25s; }
 .logos img.solid { filter: brightness(0); opacity: .72; }
+.logos img.tall { height: 46px; }
 .logos li:hover img { filter: none; opacity: 1; }
 .logos li:hover img.solid { filter: brightness(0); }
 .logos .word { font: 600 15px/1.2 var(--text); color: #6b6b6b; text-align: center; letter-spacing: -.01em; }
@@ -225,5 +226,6 @@ a.ftag:hover { text-decoration: underline; }
   .feed li { grid-template-columns: 1fr; gap: 6px; }
   .logos li { height: 92px; padding: 16px; }
   .logos img { max-width: 92px; height: 24px; }
+  .logos img.tall { height: 36px; }
   .hdr-lang { display: none; }
 }
