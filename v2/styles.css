@@ -76,6 +76,7 @@ main:focus { outline: none; }
 }
 .hdr-burger:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 
+.hdr[data-on="image"] .hdr-bar { mix-blend-mode: normal; }
 .hdr[data-on="image"] .hdr-burger { background: var(--peach); color: var(--green); }
 .hdr[data-on="dark"] .hdr-burger { background: var(--pink); color: var(--green); }
 
@@ -142,26 +143,17 @@ body.menu-open .menu-nav a:nth-child(9) { transition-delay: .32s; }
 /* ---------- Hero ---------- */
 .hero {
   position: relative; height: 100vh; height: 100svh; min-height: 560px;
-  overflow: hidden; background: #05030a; color: var(--cream);
+  overflow: hidden; background: var(--green); color: var(--cream);
 }
 .hero-media { position: absolute; inset: 0; }
 .hero-media img {
   width: 100%; height: 100%; object-fit: cover;
-  filter: brightness(2.6) saturate(1.9) contrast(1.15);
   transform: scale(1.08);
   will-change: transform;
 }
-.hero-media::after {
-  content: ""; position: absolute; inset: 0;
-  background:
-    radial-gradient(60% 70% at 72% 40%, rgba(120, 60, 200, .35), transparent 70%),
-    radial-gradient(50% 60% at 20% 30%, rgba(1, 158, 159, .25), transparent 70%),
-    linear-gradient(to top, rgba(0, 10, 10, .65), transparent 45%);
-  mix-blend-mode: screen;
-}
 .hero-media::before {
   content: ""; position: absolute; inset: 0; z-index: 1;
-  background: linear-gradient(to top, rgba(0, 21, 20, .7) 0%, rgba(0, 21, 20, 0) 50%);
+  background: linear-gradient(to top, rgba(0, 21, 20, .72) 0%, rgba(0, 21, 20, .1) 50%, rgba(0, 21, 20, .1) 80%, rgba(0, 21, 20, .5) 100%);
 }
 .hero-content {
   position: absolute; left: var(--pad); right: var(--pad); bottom: 120px; z-index: 2;
@@ -271,16 +263,15 @@ body.menu-open .menu-nav a:nth-child(9) { transition-delay: .32s; }
 .work--d, .work--e { grid-column: span 1; }
 .work-img {
   position: relative; overflow: hidden; aspect-ratio: 656 / 420; margin-bottom: 18px;
-  background-color: #07040e;
+  background-color: #ddd5c6;
 }
 .work--d .work-img, .work--e .work-img { aspect-ratio: 316 / 340; }
 .work--c .work-img { aspect-ratio: 656 / 340; }
-.work-img::before {
-  content: ""; position: absolute; inset: -6%;
-  background-image: url("../assets/cosmos.jpg"); background-size: cover;
+.work-img img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
   transition: transform 1.2s var(--ease);
 }
-.work:hover .work-img::before { transform: scale(1.06); }
+.work:hover .work-img img { transform: scale(1.05); }
 .work-img em {
   position: absolute; left: 20px; bottom: 18px; z-index: 1;
   font-style: normal; font-weight: 700; font-size: 15px; color: var(--cream);
@@ -289,22 +280,6 @@ body.menu-open .menu-nav a:nth-child(9) { transition-delay: .32s; }
 .work strong { font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
 .work span { font-size: 16px; opacity: .7; margin-top: 4px; }
 .work:hover strong { color: var(--cyan); }
-
-/* Image tints — cosmos crops recoloured in brand accents */
-.t1::before, .k-img.t1 { background-position: 20% 30%; filter: brightness(3) saturate(2.4) hue-rotate(0deg); }
-.t2::before, .k-img.t2 { background-position: 70% 60%; filter: brightness(3.2) saturate(2.6) hue-rotate(140deg); }
-.t3::before, .k-img.t3 { background-position: 40% 50%; filter: brightness(3.4) saturate(3) hue-rotate(-40deg); }
-.t4::before, .k-img.t4 { background-position: 85% 75%; filter: brightness(3.2) saturate(2.4) hue-rotate(200deg); }
-.t5::before, .k-img.t5 { background-position: 10% 20%; filter: brightness(3) saturate(2.8) hue-rotate(80deg); }
-.work-img::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(70% 80% at 30% 30%, rgba(255, 255, 255, .08), transparent 60%);
-}
-.t1 { background-color: #2a0f3a; }
-.t2 { background-color: #062b2c; }
-.t3 { background-color: #3a1608; }
-.t4 { background-color: #0d1a3a; }
-.t5 { background-color: #10300f; }
 
 /* ---------- Who (dark) ---------- */
 .closing {
@@ -336,8 +311,8 @@ body.menu-open .menu-nav a:nth-child(9) { transition-delay: .32s; }
 .k-img {
   display: inline-block; flex: none;
   width: 2.2em; height: .95em;
-  background-image: url("../assets/cosmos.jpg"); background-size: 260% auto;
-  background-color: #1a0d2a;
+  background-size: cover; background-position: center;
+  background-color: #ddd5c6;
 }
 
 .prose { display: grid; gap: 28px; }
