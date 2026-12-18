@@ -53,12 +53,8 @@ main:focus { outline: none; }
   pointer-events: none;
 }
 .hdr-bar > * { pointer-events: auto; }
-.hdr-logo {
-  display: inline-flex; align-items: baseline; gap: .28em;
-  font-weight: 800; font-size: 30px; letter-spacing: -.04em; line-height: 1;
-}
-.hdr-logo-we { font-size: 1em; }
-.hdr-logo-rest { font-size: .62em; font-weight: 700; letter-spacing: -.02em; }
+.hdr-logo { display: inline-flex; align-items: center; }
+.hdr-logo img { height: 40px; width: auto; }
 .hdr-lang { display: flex; gap: 12px; font-size: 14px; font-weight: 700; }
 .hdr-lang a { opacity: .5; transition: opacity .2s; }
 .hdr-lang a[aria-current="true"], .hdr-lang a:hover { opacity: 1; }
@@ -272,6 +268,17 @@ body.menu-open .menu-nav a:nth-child(9) { transition-delay: .32s; }
   transition: transform 1.2s var(--ease);
 }
 .work:hover .work-img img { transform: scale(1.05); }
+.work-img::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 21, 20, .5) 0%, rgba(0, 21, 20, 0) 38%);
+}
+.work-img img.work-logo {
+  position: absolute; inset: auto; top: 24px; left: 24px; z-index: 1;
+  width: auto; height: 34px; object-fit: contain; transform: none !important;
+  filter: drop-shadow(0 1px 8px rgba(0, 0, 0, .25));
+}
+.work-img img.work-logo.l-wide { height: 44px; }
+.work-img img.work-logo.l-tall { height: 76px; }
 .work-img em {
   position: absolute; left: 20px; bottom: 18px; z-index: 1;
   font-style: normal; font-weight: 700; font-size: 15px; color: var(--cream);
@@ -282,6 +289,10 @@ body.menu-open .menu-nav a:nth-child(9) { transition-delay: .32s; }
 .work:hover strong { color: var(--cyan); }
 
 /* ---------- Who (dark) ---------- */
+.col-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 26px; }
+.col-logos img { height: 16px; width: auto; opacity: .85; }
+.col-logos img.sq { height: 30px; }
+.col-logos img.kitchen { height: 72px; }
 .closing {
   margin-top: 100px; font-weight: 700; font-size: clamp(26px, 3vw, 44px); line-height: 1.05; letter-spacing: -.04em; max-width: 22ch;
 }
@@ -364,14 +375,9 @@ a.ftag:hover { text-decoration: underline; }
 /* ---------- Footer ---------- */
 .footer { background: var(--green); color: var(--cream); padding: 150px 0 40px; }
 .footer-main { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: end; }
-.footer-brand { display: flex; align-items: center; gap: 44px; }
-.footer-mark {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 92px; height: 92px; background: var(--cream); color: var(--green);
-  font-weight: 800; font-size: 40px; letter-spacing: -.06em;
-}
-.footer-name { font-weight: 700; font-size: clamp(32px, 3.2vw, 46px); line-height: 1; letter-spacing: -.045em; }
-.footer-geo { margin-top: 10px; font-size: 17px; opacity: .7; }
+.footer-brand { display: flex; align-items: center; }
+.footer-logo { display: block; height: clamp(72px, 8vw, 120px); width: auto; }
+.footer-geo { margin-top: 22px; font-size: 17px; opacity: .7; }
 .footer-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .footer h4 { font-weight: 700; font-size: 18px; margin-bottom: 16px; letter-spacing: -.02em; }
 .footer-cols a { display: block; font-size: 17px; line-height: 2; opacity: .85; }
@@ -406,7 +412,7 @@ a.ftag:hover { text-decoration: underline; }
   body { font-size: 16px; }
   .hdr-bar { height: 70px; padding-right: calc(var(--pad) + 70px); }
   .hdr-burger { top: 18px; }
-  .hdr-logo { font-size: 26px; }
+  .hdr-logo img { height: 32px; }
   .hdr-lang { display: none; }
   .hdr-burger { width: 56px; height: 34px; }
   .sec { padding: 96px 0; }
@@ -436,8 +442,9 @@ a.ftag:hover { text-decoration: underline; }
   .reasons .idx { font-size: 40px; }
   .clients, .news { grid-template-columns: 1fr; }
   .footer { padding-top: 96px; }
-  .footer-brand { gap: 20px; }
-  .footer-mark { width: 64px; height: 64px; font-size: 28px; }
+  .work-img img.work-logo { top: 14px; left: 14px; height: 22px; }
+  .work-img img.work-logo.l-wide { height: 28px; }
+  .work-img img.work-logo.l-tall { height: 50px; }
   .footer-cols { grid-template-columns: 1fr 1fr; row-gap: 36px; }
   .footer-base span:last-child { gap: 16px; }
 }
