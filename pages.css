@@ -176,7 +176,6 @@
 .cards h2 { font-family: var(--sans); font-size: var(--fs-m); font-weight: 520; line-height: 1.35; }
 .cards h2 a::after { content: ""; position: absolute; inset: 0; }
 .cards h2, .cards h3 { text-wrap: pretty; }
-.cards p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .shot--logo { display: grid; place-items: center; aspect-ratio: 3 / 2; background: var(--ink); color: #fff; }
 .cards .shot--logo img, .shot--logo svg { width: 42%; aspect-ratio: auto; object-fit: contain; }
 .cards li[hidden] { display: none; }
