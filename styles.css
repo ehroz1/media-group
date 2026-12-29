@@ -1003,9 +1003,28 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .plain { columns: 1; }
   .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
   .geo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 24px; }
   .logos li { height: 72px; }
   .logos img { max-width: 100%; max-height: 48px; }
+  /* The whole wall of clients fits one screen: 5 x 10, rows share the height
+     left by the pinned bar, the heading and the two buttons */
+  .logos:not(.logos--hub) {
+    --row: clamp(37px, calc((100svh - 252px) / 10), 54px);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0 16px;
+  }
+  .logos:not(.logos--hub) li { height: var(--row); }
+  .logos:not(.logos--hub) img { max-height: calc(var(--row) - 14px); }
+  /* «и другие» takes the last, empty cell */
+  .logos:not(.logos--hub) + .foot-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc((100% - 64px) / 5);
+    margin: calc(-1 * clamp(37px, calc((100svh - 252px) / 10), 54px)) 0 0 auto;
+    height: clamp(37px, calc((100svh - 252px) / 10), 54px);
+    font-size: 13px;
+    white-space: nowrap;
+  }
   .logos .word { font-size: 16px; }
   .slide-cap { gap: 24px; }
   /* Hint that the media go on below: how many there are and an arrow down */

@@ -353,7 +353,7 @@
   .doc nav { position: static; }
   .doc nav a { padding: 9px 0; }
   .pg { padding: 18px 0 64px; }
-  .logos--hub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .logos--hub { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
   .logos--hub li { justify-content: flex-start; }
   .people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
   .people h3 { margin-top: 12px; }
