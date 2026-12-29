@@ -290,7 +290,7 @@
     paint();
   }
 
-  /* ---------- Contact form: puts the answers into a letter, there is no server here ---------- */
+  /* ---------- Contact form: a placeholder, nothing is sent anywhere yet ---------- */
   if (brief) {
     const roles = Array.from(brief.querySelectorAll('[data-who]'));
     const pick = (btn) => roles.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
@@ -299,13 +299,6 @@
     if (asked) pick(asked);
     brief.addEventListener('submit', (e) => {
       e.preventDefault();
-      const f = brief.elements;
-      const role = roles.find((b) => b.getAttribute('aria-pressed') === 'true').textContent;
-      const body = [
-        ['Я', role], ['Имя', f.name.value], ['Компания', f.company.value], ['Телефон', f.phone.value],
-        ['Email', f.email.value], ['Рынки', f.market.selectedOptions[0].textContent], ['Ваша задача', f.task.value],
-      ].filter(([, v]) => v.trim()).map(([k, v]) => `${k}: ${v}`).join('\n');
-      const mail = 'adv@wecom.agency';
       let note = brief.querySelector('.sent');
       if (!note) {
         note = document.createElement('p');
@@ -313,8 +306,7 @@
         note.setAttribute('role', 'status');
         brief.append(note);
       }
-      note.textContent = `Письмо с вашими ответами открылось в почте: отправьте его. Если не открылось, напишите на ${mail}.`;
-      window.location.href = `mailto:${mail}?subject=${encodeURIComponent(`Заявка с сайта: ${role}`)}&body=${encodeURIComponent(body)}`;
+      note.textContent = 'Форма пока не отправляет заявки. Напишите на adv@wecom.agency.';
     });
   }
 })();
