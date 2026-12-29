@@ -466,9 +466,9 @@ main,
 
 .say {
   font-family: var(--sans);
-  font-size: calc((100vw - var(--rail) - 2 * var(--m)) / 10);
+  font-size: calc((100vw - var(--rail) - 2 * var(--m)) / 14.2);
   font-weight: 520;
-  line-height: 1.12;
+  line-height: 1.2;
   letter-spacing: -0.035em;
 }
 .say-row {
@@ -483,8 +483,6 @@ main,
   height: 0.8em;
   object-fit: cover;
 }
-.in-1 { padding-left: 0.8em; }
-.in-2 { padding-left: 1.6em; }
 
 /* ---------- Why us: titles visible, details on tap ---------- */
 
@@ -779,6 +777,10 @@ main,
   .duo, .trio, .foot-grid, .menu-body { grid-template-columns: minmax(0, 1fr); }
   .notes, .notes[style*="4"] { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .lead + .notes, .duo + .notes { margin-top: 40px; }
+  .say { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 10px; font-size: calc((100vw - 40px) / 12.3); }
+  .say-row { display: contents; }
+  .say-row span { grid-column: 1 / -1; white-space: nowrap; }
+  .say img { order: 1; width: 100%; height: auto; aspect-ratio: 16 / 10; margin-top: 18px; }
   .trio { margin-top: 36px; gap: 18px; }
   .plain { columns: 1; }
   .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
