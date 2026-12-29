@@ -77,7 +77,37 @@ ul, ol { list-style: none; }
 
 .sans { font-family: var(--sans); }
 
-/* ---------- Header: logo (top-left) ---------- */
+/* ---------- Header ---------- */
+
+.topbar {
+  position: absolute;
+  z-index: 25;
+  top: 0;
+  left: 0;
+  right: var(--rail);
+  height: 0;
+  color: #fff;
+}
+/* Past the first screen: hidden while reading down, back on the way up.
+   Same height as the pinned media bar, so one replaces the other */
+.topbar.is-fixed {
+  position: fixed;
+  height: 52px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  transform: translateY(-100%);
+  visibility: hidden;
+  transition: transform 0.3s var(--ease), visibility 0s 0.3s;
+}
+.topbar.is-fixed.is-shown,
+.topbar.is-fixed:focus-within {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.3s var(--ease), visibility 0s;
+}
+.topbar.is-fixed .logo { top: 13px; width: 84px; }
+.topbar.is-fixed .topnav { top: 9px; }
 
 .logo {
   position: absolute;
@@ -86,7 +116,7 @@ ul, ol { list-style: none; }
   z-index: 20;
   display: block;
   width: 120px;
-  color: #fff;
+  color: inherit;
 }
 .logo-svg { display: block; width: 100%; height: auto; }
 
@@ -96,13 +126,13 @@ ul, ol { list-style: none; }
   position: absolute;
   z-index: 20;
   top: 28px;
-  right: calc(var(--rail) + var(--m) - 14px);
+  right: calc(var(--m) - 14px);
   display: flex;
 }
 .topnav a {
   padding: 7px clamp(9px, 1vw, 14px) 8px;
   border-radius: 999px;
-  color: #fff;
+  color: inherit;
   font-family: var(--sans);
   font-size: clamp(14px, 1.15vw, 17px);
   font-weight: 500;
@@ -817,6 +847,8 @@ main,
 
 @media (max-width: 860px) {
   :root { --rail: 0px; --m: 20px; }
+  .topbar.is-fixed { height: 56px; }
+  .topbar.is-fixed .logo { top: 15px; }
   .topnav { display: none; } /* the same links are in the menu */
   .logo { top: 20px; left: 20px; width: 84px; }
   .rail { position: static; width: auto; background: none; }
@@ -960,6 +992,7 @@ main,
   .burger:hover span:nth-child(2) { transform: scaleX(0.6); }
   .menu-close:hover { transform: rotate(90deg); }
   .topnav a:hover { background: #fff; color: var(--ink); }
+  .topbar.is-fixed .topnav a:hover { background: var(--ink); color: var(--bg); }
   .thumb:hover { background: var(--ink); color: var(--bg); }
 }
 

@@ -83,10 +83,34 @@
     });
   };
 
+  /* ---------- Header: back on the way up ---------- */
+  const topbar = document.getElementById('topbar');
+  let lastY = window.scrollY;
+  const updateTopbar = () => {
+    const y = Math.max(0, window.scrollY);
+    if (y === 0) {
+      topbar.classList.remove('is-fixed', 'is-shown'); // home: over the photo again
+    } else if (Math.abs(y - lastY) < 6) {
+      return; // ignore jitter, keep adding up small steps
+    } else if (y > lastY) {
+      topbar.classList.remove('is-shown');
+    } else if (topbar.classList.contains('is-fixed')) {
+      topbar.classList.add('is-shown');
+    } else if (y > 100) { // the resting header is off screen: swap it unseen, then slide in
+      topbar.style.transition = 'none';
+      topbar.classList.add('is-fixed');
+      topbar.getBoundingClientRect();
+      topbar.style.transition = '';
+      topbar.classList.add('is-shown');
+    }
+    lastY = y;
+  };
+
   let ticking = false;
 
   const update = () => {
     ticking = false;
+    updateTopbar();
     const vh = window.innerHeight;
     const max = Math.max(1, root.scrollHeight - vh);
     const progress = Math.min(1, Math.max(0, window.scrollY / max));
