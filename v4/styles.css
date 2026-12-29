@@ -391,6 +391,8 @@ main,
   background: #111;
   color: #fff;
 }
+/* Pause: the slide holds still for this stretch before the next one arrives */
+.slide:not(:last-child) { margin-bottom: 45vh; }
 .slide-in {
   position: relative;
   height: 100%;
@@ -405,38 +407,43 @@ main,
   height: 100%;
   object-fit: cover;
 }
+/* Reframe photos so that faces stay clear of the centred text */
+.slide-bg--we { transform: scale(1.3); transform-origin: 50% 100%; }
+.slide-bg--edu { transform: scale(1.28); transform-origin: 50% 100%; }
+.slide-bg--tech { transform: scale(1.35); transform-origin: 0 0; }
 .slide-in::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.12) 65%);
+  background: rgba(0, 0, 0, 0.56);
 }
 .slide-cap {
   position: absolute;
   z-index: 1;
-  left: var(--m);
-  right: var(--m);
-  bottom: 44px;
+  inset: 0;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px var(--m);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 0 var(--m);
+  text-align: center;
 }
-.slide-logo { flex: none; width: 42%; height: auto; }
-.lg-g24 { width: 17%; }
-.slide-text { width: 40%; max-width: 440px; }
+.slide-logo { flex: none; width: 38%; height: auto; }
+.lg-g24 { width: 15%; }
+.slide-text { max-width: 30em; }
 .slide-text h3 {
   font-family: var(--sans);
-  font-size: var(--fs-lm);
+  font-size: var(--fs-l);
   font-weight: 520;
   line-height: 1.2;
 }
-.slide-text p { margin-top: 6px; }
+.slide-text p { margin-top: 8px; font-size: var(--fs-m); line-height: 1.4; }
 .slide-text em {
   display: block;
-  margin-top: 12px;
+  margin-top: 14px;
   font-family: var(--sans);
-  font-size: var(--fs-xs);
+  font-size: 16px;
   font-style: normal;
 }
 
@@ -776,7 +783,8 @@ main,
   .plain { columns: 1; }
   .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
   .geo, .names { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .slide-cap { flex-direction: column; align-items: flex-start; bottom: 32px; }
+  .slide-cap { gap: 24px; }
+  .slide-bg--tech { transform-origin: 50% 0; }
   .slide-bg--right { object-position: 82% 50%; }
   .slide-logo { width: 68%; }
   .slide-logo.lg-g24 { width: 34%; }
