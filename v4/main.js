@@ -188,10 +188,10 @@
     const label = active.dataset.label;
     if (thumb.textContent !== label) {
       thumb.textContent = label;
-      // Keep a long label inside the rail: shift it left of the line if needed
+      // The pill hangs left of the line; a long label moves further, to stay clear of the edge
       const half = thumb.offsetWidth / 2;
-      const room = timeline.parentElement.clientWidth / 2 - 8;
-      thumb.style.setProperty('--shift', `${Math.min(0, room - half)}px`);
+      const room = timeline.parentElement.clientWidth / 2 - 5;
+      thumb.style.setProperty('--shift', `${Math.min(-12, room - half)}px`);
     }
     thumb.setAttribute('href', `#${active.id}`);
 
