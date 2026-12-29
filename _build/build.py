@@ -362,7 +362,7 @@ def country(p):
     p.out.append(f'<p class="credit">Фото: <a href="{src}" target="_blank" rel="noopener noreferrer">{who}</a>, <a href="{url}" target="_blank" rel="noopener noreferrer">{lic}</a></p>')
     a = c[1].select_one('.btn-row a')
     p.add(f'<div class="two two--lead"><div>{head2(txt(c[0].h2))}<p class="lead">{inner(c[0].select_one(".lede"))}</p></div>'
-          f'<div>{head2(txt(c[1].h2))}{rows(c[1].ul)}<div class="arrows"><a class="arrow" href="{a["href"]}">{txt(a)}</a></div></div></div>', txt(c[0].h2))
+          f'<div>{head2(txt(c[1].h2))}{rows(c[1].ul)}<div class="arrows btns"><a class="arrow" href="{a["href"]}">{txt(a)}</a></div></div></div>', txt(c[0].h2))
     s = S[1]
     p.add(head2(txt(s.h2), f'<span class="head-note">{inner(s.select_one(".sec-title .label"))}</span>') + figs(s.select_one('.figs')) +
           f'<p class="lead lead--wide lead--end">{inner(s.select_one(".lede"))}</p>', txt(s.h2), id='economy')

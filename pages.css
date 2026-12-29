@@ -87,7 +87,7 @@
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
-.rows--links a::after { content: "\2197"; color: var(--gray); }
+.rows--links a::after { content: "\2197"; }
 
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 72px var(--m); }
 .two .h { font-size: var(--fs-l); }
@@ -121,9 +121,10 @@
   font-size: var(--fs-m);
   font-weight: 520;
 }
-.pager .next { text-align: right; }
-.pager .prev::before { content: "\2190\00a0"; font-weight: 360; }
-.pager .next::after { content: "\00a0\2192"; font-weight: 360; }
+.pager .next { justify-self: end; }
+.pager :is(.prev, .next) { width: fit-content; padding-bottom: 5px; border-bottom: 1px solid currentColor; font-weight: 580; }
+.pager .prev::before { content: "\2190\00a0"; font-weight: 450; }
+.pager .next::after { content: "\00a0\2192"; font-weight: 450; }
 .pager a:not([class]) { color: var(--gray); }
 
 /* ---------- Media list ---------- */
@@ -162,6 +163,7 @@
 .clist img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 .clist strong { font-family: var(--sans); font-size: var(--fs-l); font-weight: 520; line-height: 1.1; letter-spacing: -0.025em; transition: color 0.2s; }
 .clist em { font-style: normal; font-size: var(--fs-s); }
+:is(.clist, .nc-head) .arrow { padding-bottom: 1px; } /* a rule runs right below */
 .facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 24px; margin: 0; padding-top: 20px; border-top: 1px solid var(--ink); }
 .facts dt { font-family: var(--sans); font-size: var(--fs-xs); color: var(--gray); }
 .facts dd { margin: 6px 0 0; font-family: var(--sans); font-size: var(--fs-m); font-weight: 450; line-height: 1.3; }
@@ -173,7 +175,7 @@
 .fd-meta { font-family: var(--sans); font-size: var(--fs-xs); line-height: 1.6; }
 .fd-meta a { display: block; width: fit-content; color: var(--gray); }
 .feed h3, .feed h4 { font-family: var(--sans); font-size: var(--fs-m); font-weight: 520; line-height: 1.3; text-wrap: pretty; }
-.src { display: inline-block; margin-top: 8px; font-family: var(--sans); font-size: var(--fs-xs); color: var(--gray); }
+.src { display: inline-block; margin-top: 8px; font-family: var(--sans); font-size: var(--fs-xs); font-weight: 500; }
 .src::after { content: " \2197"; }
 
 .cards ol { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
@@ -295,8 +297,8 @@
 @media (hover: hover) {
   .crumbs a:hover { color: var(--ink); }
   .panel .crumbs a:hover { color: #fff; }
-  .clist a:hover strong, .rows--links a:hover, .feed h3 a:hover, .feed h4 a:hover, .cards h2 a:hover, .jump a:hover, .pager a:hover, .doc nav a:hover, .offices a:hover { color: var(--gray); }
-  .fd-meta a:hover, .src:hover, .at-meta a:hover, .pager a:not([class]):hover { color: var(--ink); }
+  .clist a:hover strong, .rows--links a:hover, .feed h3 a:hover, .feed h4 a:hover, .cards h2 a:hover, .jump a:hover, .pager a:hover, .doc nav a:hover, .offices a:hover, .src:hover { color: var(--gray); }
+  .fd-meta a:hover, .at-meta a:hover, .pager a:not([class]):hover { color: var(--ink); }
   .more:hover { background: var(--ink); color: var(--bg); }
   .send:hover { background: #444; }
   #brief :is(input:not([type="checkbox"]), select, textarea):hover { border-color: var(--ink); }
