@@ -90,6 +90,26 @@ ul, ol { list-style: none; }
 }
 .logo-svg { display: block; width: 100%; height: auto; }
 
+/* ---------- Section buttons on the first screen ---------- */
+
+.topnav {
+  position: absolute;
+  z-index: 20;
+  top: 28px;
+  right: calc(var(--rail) + var(--m) - 14px);
+  display: flex;
+}
+.topnav a {
+  padding: 7px clamp(9px, 1vw, 14px) 8px;
+  border-radius: 999px;
+  color: #fff;
+  font-family: var(--sans);
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
 /* ---------- Right rail: menu button + timeline ---------- */
 
 .rail {
@@ -788,6 +808,7 @@ main,
 
 @media (max-width: 860px) {
   :root { --rail: 0px; --m: 20px; }
+  .topnav { display: none; } /* the same links are in the menu */
   .logo { top: 20px; left: 20px; width: 84px; }
   .rail { position: static; width: auto; background: none; }
   .timeline { display: none; }
@@ -928,11 +949,12 @@ main,
   .acc summary:hover h3 { transform: translateX(6px); }
   .burger:hover span:nth-child(2) { transform: scaleX(0.6); }
   .menu-close:hover { transform: rotate(90deg); }
+  .topnav a:hover { background: #fff; color: var(--ink); }
   .thumb:hover { background: var(--ink); color: var(--bg); }
 }
 
 /* Tap feedback, mostly for phones */
-.arrow:active, .geo a:active, .biglist a:active, .cards li:active, .region h3 a:active, .burger:active { opacity: 0.55; }
+.topnav a:active, .arrow:active, .geo a:active, .biglist a:active, .cards li:active, .region h3 a:active, .burger:active { opacity: 0.55; }
 
 @media (prefers-reduced-motion: reduce) {
   .slide-logo, .acc h3, .logos img, .shot img, .arrow::after, .menu-close, .burger span { transform: none !important; }
