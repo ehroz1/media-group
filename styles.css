@@ -777,7 +777,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
 
 /* Company news: photo, headline, then date and topic. The whole card is the link */
 .shot { display: block; width: 100%; }
-.cards img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.cards img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .cards li > div { order: 1; margin: 18px 0 12px; }
 .cards h3 a::after { content: ""; position: absolute; inset: 0; }
 .cards p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }

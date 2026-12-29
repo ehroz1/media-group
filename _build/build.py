@@ -214,7 +214,7 @@ def art(slug):
     if slug not in ART:
         m = soup(PAGES['news/' + slug]['main']).article
         c = m.select_one('.cover img')
-        ART[slug] = dict(slug=slug, cover=c['src'][5:] if c else None, date=m.time['datetime'], when=txt(m.time),
+        ART[slug] = dict(slug=slug, cover=c['src'][5:] + '-16' if c else None, date=m.time['datetime'], when=txt(m.time),
                          tags=[txt(t) for t in m.select('.meta .ftag')], region=bool(m.select_one('.meta a.ftag[href*="/countries/"]')),
                          title=inner(m.h1))
     return ART[slug]
@@ -413,16 +413,16 @@ def post(p):
         for x in e('strong'): x.unwrap()
         if e.name != 'h2': e.name = 'h2'
     for e in c('span'): e.unwrap()
-    body = (f'<p class="lead">{inner(lede)}</p>' if lede else '') + (f'<div class="content">{inner(c)}</div>' if inner(c) else '')
+    body = f'<div class="content">{inner(c)}</div>' if inner(c) else ''
     if src:
         body += f'<p class="source">{inner(src)}</p>'.replace(' ↗', '')
     cov = m.select_one('.cover img')
-    if cov:
-        w, h = DIM[a['cover']]
-        cov = f'<figure class="cover{" cover--tall" if h > w * .85 else ""}">{img(a["cover"], p.base, cov.get("alt", ""), "(max-width: 860px) 100vw, 90vw", True, False)}</figure>'
+    if cov: # 16:9 with the whole photo inside, see covers.py
+        cov = f'<figure class="cover">{img(a["cover"], p.base, cov.get("alt", ""), "(max-width: 860px) 100vw, 1040px", True, False)}</figure>'
     long = ' at-title--long' if len(txt(m.h1)) > 70 else ''
-    p.add(f'{p.crumbs()}<h1 class="at-title{long}">{nb(inner(m.h1))}</h1><div class="at"><div class="at-meta"><time datetime="{a["date"]}">{a["when"]}</time>{tags}</div>'
-          f'<div class="at-body">{cov or ""}{body}</div></div>', 'Новость', 'ph ph--post')
+    lead = f'<p class="lead">{inner(lede)}</p>' if lede else ''
+    p.add(f'<div class="at-col">{p.crumbs()}<h1 class="at-title{long}">{nb(inner(m.h1))}</h1><div class="at-meta"><time datetime="{a["date"]}">{a["when"]}</time>{tags}</div>{lead}</div>'
+          f'{cov or ""}<div class="at-col at-body">{body}</div>', 'Новость', 'ph ph--post')
     s = S[-1]
     p.add(head2(txt(s.h2), more(s)) + cards(s.select('.feed > li'), p.base, 4), txt(s.h2))
 
