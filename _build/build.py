@@ -253,13 +253,13 @@ def photo(name, base, lazy=True, w=1400, h=788, tall=True):
     return f'<picture>{t}<img class="panel-bg" src="{base}img/{name}.webp" alt="" width="{w}" height="{h}"' + (' loading="lazy" decoding="async">' if lazy else ' fetchpriority="high">') + '</picture>'
 
 def shot(name, base, sizes, W=(900, 1800), r=(16, 9), lazy=True):
-    """Generated photo from img/photo, decorative, so no alt text."""
+    """Photo from img/photo, decorative, so no alt text."""
     h = round(W[-1] * r[1] / r[0])
     return (f'<img src="{base}img/photo/{name}-{W[-1]}.webp" srcset="' + ', '.join(f'{base}img/photo/{name}-{w}.webp {w}w' for w in W) +
             f'" sizes="{sizes}" alt="" width="{W[-1]}" height="{h}"' + (' loading="lazy" decoding="async">' if lazy else ' fetchpriority="high">'))
 
-def wide(p, name, lazy=True):
-    p.out.append(f'<div class="wide-photo wide-photo--in">{shot(name, p.base, "100vw", lazy=lazy)}</div>')
+def wide(p, name, lazy=True, attr=''):
+    p.out.append(f'<div class="wide-photo wide-photo--in"{attr}>{shot(name, p.base, "100vw", lazy=lazy)}</div>')
 
 # «История компании»: put the paragraphs here, one string each, when the client sends them
 HISTORY = ['Скоро здесь появится история компании.']
@@ -327,10 +327,21 @@ def services(p):
     p.add(head2(txt(s.h2)) + '<ul class="notes" style="--cols: 4">' + ''.join(f'<li><p>{inner(l)}</p></li>' for l in s('li')) + '</ul>', txt(s.h2))
     band(p, S[2])
 
+# Real photos of the capitals from Wikimedia Commons; the licences ask for the author and the licence next to the photo
+CITY = {
+    'armenia': ('Serouj Ourishian', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0', 'https://commons.wikimedia.org/wiki/File:Mount_Ararat_and_the_Yerevan_skyline_in_spring.jpg'),
+    'georgia': ('Boris Kuznetsov', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0', 'https://commons.wikimedia.org/wiki/File:Tbilisi%2C_Georgia._View_on_historical_neighborhoods_from_a_hill.jpg'),
+    'kazakhstan': ('Ken and Nyetta', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0', 'https://commons.wikimedia.org/wiki/File:Central_Downtown_Astana_1.jpg'),
+    'kyrgyzstan': ('Bishkekmeria', 'CC0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.en', 'https://commons.wikimedia.org/wiki/File:Ala-Too-Square-2025_%282%29.jpg'),
+    'tajikistan': ('Maris Teteris', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0', 'https://commons.wikimedia.org/wiki/File:Ustod_Rudaki_Park_and_Palace_of_the_Nation_in_Dushanbe_-_panoramio.jpg'),
+    'azerbaijan': ('Suleymannabiev', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0', 'https://commons.wikimedia.org/wiki/File:%D0%A1%D1%82%D0%B0%D1%80%D0%B0%D1%8F_%D1%87%D0%B0%D1%81%D1%82%D1%8C_%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%B0_%D0%91%D0%B0%D0%BA%D1%83_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D1%81%D0%BE%D0%B2%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D1%8B%D1%85_%D0%BD%D0%B5%D0%B1%D0%BE%D1%81%D0%BA%D1%80%D1%91%D0%B1%D0%BE%D0%B2.jpg'),
+    'uzbekistan': ('Digr', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0', 'https://commons.wikimedia.org/wiki/File:Hast_Imam.JPG'),
+}
+
 def countries(p):
     p.head(); S = p.m('section'); T = S[0].select('.sec-title'); C = S[0].select('.clist')
     for t, c in zip(T, C):
-        r = ''.join(f'<li><a href="{a["href"]}">{shot(a["href"].strip("/").split("/")[-1], p.base, "180px", (360,))}<strong>{txt(a.strong)}</strong><span>{txt(a.find_all("span")[1])}</span>'
+        r = ''.join(f'<li><a href="{a["href"]}">{shot("city-" + a["href"].strip("/").split("/")[-1], p.base, "180px", (360,))}<strong>{txt(a.strong)}</strong><span>{txt(a.find_all("span")[1])}</span>'
                     f'<em class="arrow">{arrowless(txt(a.em))}</em></a></li>' for a in c('a'))
         p.add(head2(txt(t.h2)) + f'<ul class="clist">{r}</ul>', txt(t.h2))
     p.add(head2(txt(T[2].h2)) + f'<div class="duo"><p class="lead">{inner(S[0].select_one(".lede"))}</p><p>{inner(S[0].select_one(".note"))}</p></div>', txt(T[2].h2))
@@ -342,7 +353,11 @@ def country(p):
     p.head(); S = p.m('section'); s = S[0]; c = s.select('.cols2 > div')
     f = ''.join(f'<div><dt>{txt(d.dt)}</dt><dd>{inner(d.dd)}</dd></div>' for d in s.select('.facts > div'))
     p.add(f'<dl class="facts">{f}</dl>', None, 'block block--flush block--facts')
-    wide(p, p.path.split('/')[1], False)
+    k = p.path.split('/')[1]
+    x = {'kazakhstan': 4, 'kyrgyzstan': 72, 'armenia': 88}.get(k)
+    wide(p, 'city-' + k, False, f' style="--x: {x}%"' if x else '')
+    who, lic, url, src = CITY[k]
+    p.out.append(f'<p class="credit">Фото: <a href="{src}" target="_blank" rel="noopener noreferrer">{who}</a>, <a href="{url}" target="_blank" rel="noopener noreferrer">{lic}</a></p>')
     a = c[1].select_one('.btn-row a')
     p.add(f'<div class="two two--lead"><div>{head2(txt(c[0].h2))}<p class="lead">{inner(c[0].select_one(".lede"))}</p></div>'
           f'<div>{head2(txt(c[1].h2))}{rows(c[1].ul)}<div class="arrows"><a class="arrow" href="{a["href"]}">{txt(a)}</a></div></div></div>', txt(c[0].h2))
