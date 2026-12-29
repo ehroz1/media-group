@@ -824,7 +824,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   font-size: var(--fs-xs);
 }
 
-/* ---------- Menu overlay ---------- */
+/* ---------- Menu overlay: dark, same family as the footer ---------- */
 
 .menu {
   position: fixed;
@@ -832,50 +832,36 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   z-index: 60;
   display: flex;
   flex-direction: column;
-  padding: 22px var(--m) 30px;
-  background: var(--bg);
+  padding: 0 var(--m) 28px;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--sans);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.45s var(--ease), visibility 0s linear 0.45s;
+  transition: opacity 0.3s var(--ease), visibility 0s linear 0.3s;
   overflow-y: auto;
 }
 .menu.is-open {
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.45s var(--ease), visibility 0s;
+  transition: opacity 0.3s var(--ease), visibility 0s;
 }
-.menu-top {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  min-height: 28px;
-}
-.menu-top .logo-in { width: 84px; margin-left: -24px; color: var(--ink); }
-.menu-top .name {
-  font-family: var(--sans);
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.menu-lang {
-  margin-left: auto;
-  display: flex;
-  gap: 12px;
-  font-family: var(--sans);
-  font-size: 13px;
-}
-.menu-lang a { color: var(--gray); }
-.menu-lang a[aria-current="true"] { color: var(--ink); }
-.menu-close {
-  position: relative;
+.menu-top { flex: none; display: flex; align-items: flex-start; height: 104px; padding-top: 26px; }
+.menu-top .logo-in { width: 120px; }
+.menu-lang { display: flex; gap: 14px; margin: 0 calc(var(--rail) - var(--m) + 24px) 0 auto; font-size: 15px; line-height: 22px; }
+.menu-lang a { color: #a3a3a3; }
+.menu-lang a[aria-current="true"],
+.menu-lang a:hover { color: var(--bg); }
+.menu-close { /* the cross stands exactly where the menu button was */
+  position: absolute;
+  top: 26px;
+  right: calc(var(--rail) / 2 - 11px);
   width: 22px;
   height: 22px;
-  margin-right: 14px;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ink);
+  color: inherit;
   cursor: pointer;
 }
 .menu-close::before,
@@ -883,8 +869,8 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   content: "";
   position: absolute;
   top: 50%;
-  left: 2px;
-  right: 2px;
+  left: 0;
+  right: 0;
   height: 1px;
   background: currentColor;
   transform: rotate(45deg);
@@ -894,37 +880,70 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
 .menu-body {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 0.585fr) minmax(0, 0.415fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   column-gap: var(--m);
-  padding-top: 48px;
+  padding: 8px 0 32px;
 }
-.menu-nav { display: flex; flex-direction: column; align-items: flex-start; }
-.menu-nav a {
-  transition: color 0.3s;
+.menu-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  font-size: clamp(30px, min(4.6vw, 6.6vh), 68px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
 }
-
+.menu-nav a,
+.menu-nav a:hover,
+.menu-nav a.is-ink { color: var(--bg); }
 .menu-side {
-  align-self: end;
   display: grid;
-  gap: 6px;
-  padding-bottom: 60px;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+  gap: 40px var(--m);
+  padding-left: var(--m);
+  border-left: 1px solid #4a4a4a;
 }
-.menu-side a,
-.menu-side div {
-  font-family: var(--sans);
-  font-size: var(--fs-xs);
-  font-weight: 400;
-  line-height: 1.6;
+.menu-side h4 { margin-bottom: 18px; color: #a3a3a3; font-size: var(--fs-xs); font-weight: 400; }
+.menu-side { --row: clamp(38px, 6vh, 60px); } /* seven countries stand as tall as five logos */
+.menu-col a { display: flex; align-items: center; height: var(--row); font-size: clamp(18px, 1.75vw, 28px); font-weight: 500; letter-spacing: -0.01em; }
+.menu-media a { height: calc(var(--row) * 1.4); }
+.menu-media img { zoom: 1.2; }
+.menu-col img { width: auto; }
+.ml-we { height: 30px; }
+.ml-tech { height: 23px; }
+.ml-g24 { height: 42px; }
+.ml-off { height: 19px; }
+.ml-edu { height: 28px; }
+.menu-actions { grid-column: 1 / -1; display: flex; border: 1px solid #4a4a4a; }
+.menu-actions a {
+  flex: 1 1 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+  padding: 0 12px;
+  font-size: 16px;
+  font-weight: 520;
+  white-space: nowrap;
+  transition: background-color 0.2s;
 }
-.menu-side a::after { content: " ↗"; }
-.menu-side a:hover { color: var(--gray); }
+.menu-actions a::after { content: "\2192"; margin-left: 0.4em; font-weight: 360; }
+.menu-actions .is-main { background: var(--bg); color: var(--ink); }
 .menu-bottom {
   display: flex;
   justify-content: space-between;
-  gap: 20px;
-  font-family: var(--sans);
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  color: #a3a3a3;
   font-size: var(--fs-xs);
-  font-weight: 400;
+}
+
+/* No room for the arrows: words only */
+@media (max-width: 1180px) {
+  .menu-actions a { padding: 0 6px; font-size: 15px; }
+  .menu-actions a::after { content: none; }
+  .menu-media img { zoom: 1; }
 }
 
 /* ---------- Responsive ---------- */
@@ -1004,10 +1023,17 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .plat-pop { left: 0; right: 0; width: auto; }
   .plat-pop a { padding: 8px 16px; }
   .foot-col a { line-height: 2.1; }
-  .menu-side a { font-size: 16px; line-height: 2.1; }
-  .menu-close { margin-right: 0; }
-  .menu-top .logo-in { margin-left: 0; }
-  .menu-side { padding: 50px 0 30px; }
+  .menu-close { position: fixed; top: 12px; right: 14px; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); z-index: 1; }
+  .menu-close::before, .menu-close::after { left: 11px; right: 11px; }
+  .menu-lang { margin-right: 52px; }
+  .menu-top { height: 68px; padding-top: 21px; }
+  .menu-media img { zoom: 1; }
+  .menu-top .logo-in { width: 84px; }
+  .menu-body { padding-top: 20px; }
+  .menu-nav { gap: 4px; font-size: 34px; }
+  .menu-side { margin-top: 36px; padding: 28px 0 0; gap: 32px 20px; border-left: 0; border-top: 1px solid #4a4a4a; }
+  .menu-actions a { padding: 0 6px; font-size: 15px; }
+  .menu-actions a::after { content: none; }
 }
 
 /* ---------- Micro-motion ----------
@@ -1028,7 +1054,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .foot-col a,
   .foot-base a,
   .menu-nav a,
-  .menu-side a,
+  .menu-col:not(.menu-media) a,
   .topics h3 a,
   .region .tag {
     background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
@@ -1055,7 +1081,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .menu.is-open .menu-nav a { animation: menu-in 0.35s var(--ease) both; animation-delay: calc(0.08s + var(--i, 0) * 0.025s); }
   @keyframes menu-in { from { opacity: 0; transform: translateY(8px); } }
 }
-.foot-col a, .menu-side a { width: fit-content; }
+.foot-col a, .menu-col a { width: fit-content; }
 
 @media (hover: hover) {
   .arrow:hover::after { transform: translateX(6px); }
@@ -1063,7 +1089,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .foot-col a:hover,
   .foot-base a:hover,
   .menu-nav a:hover,
-  .menu-side a:hover,
+  .menu-col:not(.menu-media) a:hover,
   .cards li:hover h3 a,
   .region h3 a:hover,
   .region .tag:hover { background-size: 100% 1px; }
@@ -1074,6 +1100,10 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .slide:hover .slide-logo { transform: scale(1.03); }
   .acc summary:hover h3 { transform: translateX(6px); }
   .burger:hover span:nth-child(2) { transform: scaleX(0.6); }
+  .menu-nav:hover a:not(:hover),
+  .menu-media > div:hover a:not(:hover) { opacity: 0.45; }
+  .menu-actions a:hover { background: #333; }
+  .menu-actions .is-main:hover { background: #d9d9d9; }
   .menu-close:hover { transform: rotate(90deg); }
   .topnav a:hover { background: #fff; color: var(--ink); }
   .topbar.is-fixed .topnav a:hover { background: var(--ink); color: var(--bg); }
