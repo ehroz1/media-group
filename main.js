@@ -180,16 +180,17 @@
   };
 
   /* ---------- Main actions: shown once the originals are above the screen ---------- */
-  const cta = document.getElementById('cta');
+  const cta = document.getElementById('cta'); // only on the pages that sell
   const heroActions = document.getElementById('hero-actions');
   const foot = document.getElementById('foot');
   const band = document.getElementById('band');
   const brief = document.getElementById('brief');
   const updateCta = () => {
+    if (!cta) return;
     // Inner pages have no actions at the top; there the bar steps aside for the closing call
     const on = heroActions ? heroActions.getBoundingClientRect().bottom < 0 : window.scrollY > 240;
     const box = band && band.getBoundingClientRect();
-    cta.classList.toggle('is-on', on && !brief && !(box && box.top < window.innerHeight - 80 && box.bottom > 80));
+    cta.classList.toggle('is-on', on && !(box && box.top < window.innerHeight - 80 && box.bottom > 80));
     cta.classList.toggle('on-dark', foot.getBoundingClientRect().top < window.innerHeight - 26);
   };
 

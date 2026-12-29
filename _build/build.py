@@ -62,6 +62,10 @@ NEW = re.sub(r'(<h[23][^>]*>)([^<]+)(?=</h)', lambda m: m.group(1) + nb(m.group(
 if NEW != INDEX: open(f'{ROOT}/index.html', 'w').write(NEW); INDEX = NEW
 SHELL_TOP = INDEX[INDEX.index('<body>') + 6:INDEX.index('<main id="main"')]
 SHELL_END = INDEX[INDEX.index('</main>') + 7:]
+# The pinned «Получить медиаплан / Обсудить партнёрство» pair is for pages that sell; people come to these to read
+NO_CTA = {'news', 'topics', 'team', 'privacy', 'contact'}
+SHELL_END_PLAIN = re.sub(r'\s*<!--[^>]*-->\s*<aside class="cta".*?</aside>', '', SHELL_END, flags=re.S)
+assert SHELL_END_PLAIN != SHELL_END
 LOGOS = re.search(r'<ul class="logos" aria-label="Нам доверяют">.*?</ul>', INDEX, re.S).group(0)
 
 def shell(part, base, path):
@@ -153,7 +157,7 @@ class Page:
 
 {glue(chr(10).join(s.out))}
 
-  </main>{shell(SHELL_END, b, s.path)}'''
+  </main>{shell(SHELL_END_PLAIN if kind in NO_CTA else SHELL_END, b, s.path)}'''
 
     def save(s):
         d = f'{ROOT}/{s.path}'
