@@ -80,7 +80,7 @@ if NEW != INDEX: open(f'{ROOT}/index.html', 'w').write(NEW); INDEX = NEW
 SHELL_TOP = INDEX[INDEX.index('<body>') + 6:INDEX.index('<main id="main"')]
 SHELL_END = INDEX[INDEX.index('</main>') + 7:]
 # The pinned «Получить медиаплан / Обсудить партнёрство» pair is for pages that sell; people come to these to read
-NO_CTA = {'news', 'topics', 'team', 'privacy', 'contact'}
+NO_CTA = {'news', 'topics', 'team', 'privacy', 'contact', 'press', '404'}
 SHELL_END_PLAIN = re.sub(r'\s*<!--[^>]*-->\s*<aside class="cta".*?</aside>', '', SHELL_END, flags=re.S)
 assert SHELL_END_PLAIN != SHELL_END
 LOGOS = re.search(r'<ul class="logos" aria-label="Нам доверяют">.*?</ul>', INDEX, re.S).group(0)
@@ -561,12 +561,18 @@ def contact(p):
     def of(u, cls): return f'<ul class="{cls}">' + ''.join(f'<li>{inner(l)}</li>' for l in u('li')) + '</ul>'
     p.add(f'<div class="two two--form"><div>{f}<noscript><style>.step {{ display: grid !important; visibility: visible !important; grid-area: auto !important; }} .step-bar, .step-next {{ display: none !important; }} .send[type=submit] {{ display: block !important; }}</style></noscript></div><div>{head2(txt(H[1]))}{of(o[1], "offices")}</div></div>', None, 'block block--flush')
 
+def press(p):
+    """Other media about us; to add one, put a line into content/press.json, the newest first."""
+    p.head()
+    p.add(f'<ol class="press">{inner(p.m.ol)}</ol>', None, 'block block--flush')
+    p.add(f'<nav class="pager" aria-label="Соседние страницы"><a class="prev" href="{p.base}news/">Новости</a><a class="next" href="{p.base}team/">Команда</a></nav>')
+
 def privacy(p):
     p.head(); d = p.m.select_one('.doc'); n = d.nav
     p.add(f'<div class="doc"><nav aria-label="{txt(n.span)}"><p class="idx">{txt(n.span)}</p>' + ''.join(str(a) for a in n('a')) + f'</nav><div class="content">{inner(d.select_one(".content"))}</div></div>', None, 'block block--flush')
 
 HUB = json.load(open(f'{HERE}/hub.json'))
-T = dict(about=about, media=media, services=services, countries=countries, news=news, partners=partners, team=team, contact=contact, privacy=privacy)
+T = dict(about=about, media=media, services=services, countries=countries, news=news, partners=partners, team=team, contact=contact, press=press, privacy=privacy)
 SUB = dict(media=brand, countries=country, topics=topic, news=post)
 KIND = dict(media='Медиа', countries='Страна', topics='Тема', news='Новость')
 # Square photos for the search results: img/find/<name>.webp, made once from the photo of the page.
@@ -614,3 +620,27 @@ for path in sorted(PAGES):
     pg.save(); find(pg)
 json.dump(FIND, open(f'{ROOT}/search.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(PAGES), 'pages', len(FIND), 'in search')
+
+# 404.html: GitHub Pages shows it at any address, however deep, so its links start from the root of the site.
+# When the site moves to its own domain, SITE_ROOT becomes '/'
+SITE_ROOT = '/media-group/'
+PAGES['404'] = dict(title='404 · WE Media Group', desc='', path='/404', main='<main></main>')
+pg = Page('404'); pg.base = SITE_ROOT
+JOKES = ['Срочно: страница исчезла. Редакция уже ищет виновных',
+         'Источник, близкий к странице, отказался от комментариев',
+         'Страница вышла на рынок Антарктиды. Медиаплан не согласован',
+         'Страница ушла за кофе. Дедлайн был вчера',
+         'Эксперты: страницы здесь не было. Эксперты ошиблись 404 раза',
+         'Страница ушла в отпуск. HR узнал об этом от вас',
+         'Эксклюзив: по этому адресу ничего нет. Мы узнали первыми']
+pg.out.append(f'''<section class="lost" id="s1" data-label="404" data-jokes="{esc(json.dumps(JOKES, ensure_ascii=False))}">
+<p class="lost-num" aria-hidden="true"><span>4</span><i class="lost-eye"><b></b></i><span>4</span></p>
+<div class="lost-text"><h1>Страница не найдена</h1>
+<p class="lost-joke" aria-live="polite">{JOKES[0]}</p>
+<button class="lost-more" type="button" hidden>Другая версия событий</button>
+<p class="lost-reach">Охват этой страницы: 1 человек. Это вы.</p></div>
+<div class="arrows"><a class="arrow" href="{SITE_ROOT}">На главную</a><a class="arrow" href="{SITE_ROOT}news/">Настоящие новости</a></div>
+</section>''')
+out = pg.html().replace(f'href="{SITE_ROOT}404/" hreflang="ru"', f'href="{SITE_ROOT}" hreflang="ru"').replace('wemedia.group/en/404', 'wemedia.group/en')
+out = re.sub(r'\n  <meta property="og:url"[^>]*>', '\n  <meta name="robots" content="noindex">', out)
+open(f'{ROOT}/404.html', 'w').write(out)

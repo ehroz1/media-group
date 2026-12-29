@@ -917,7 +917,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  font-size: clamp(30px, min(4.6vw, 6.6vh), 68px);
+  font-size: clamp(28px, min(4.6vw, 5.4vh), 60px);
   line-height: 1.12;
   letter-spacing: -0.03em;
 }
