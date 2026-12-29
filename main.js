@@ -136,11 +136,21 @@
 
   /* ---------- Header: back on the way up ---------- */
   const topbar = document.getElementById('topbar');
+  // Phones: the row of sections scrolls sideways, start it at the current one
+  const topnav = topbar.querySelector('.topnav');
+  const current = topnav && topnav.querySelector('[aria-current]');
+  const showCurrent = () => {
+    if (current) topnav.scrollLeft = current.offsetLeft - (topnav.clientWidth - current.offsetWidth) / 2;
+  };
+  showCurrent();
   let lastY = window.scrollY;
   const updateTopbar = () => {
     const y = Math.max(0, window.scrollY);
     if (y === 0) {
-      topbar.classList.remove('is-fixed', 'is-shown'); // home: over the photo again
+      if (topbar.classList.contains('is-fixed')) {
+        topbar.classList.remove('is-fixed', 'is-shown'); // home: over the photo again
+        showCurrent();
+      }
     } else if (Math.abs(y - lastY) < 6) {
       return; // ignore jitter, keep adding up small steps
     } else if (y > lastY) {
@@ -150,6 +160,7 @@
     } else if (y > 100) { // the resting header is off screen: swap it unseen, then slide in
       topbar.style.transition = 'none';
       topbar.classList.add('is-fixed');
+      showCurrent();
       topbar.getBoundingClientRect();
       topbar.style.transition = '';
       topbar.classList.add('is-shown');

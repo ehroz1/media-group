@@ -248,6 +248,18 @@ def photo(name, base, lazy=True, w=1400, h=788, tall=True):
     t = f'<source media="(max-aspect-ratio: 13/20)" srcset="{base}img/{name}-tall.webp">' if tall and os.path.exists(f'{ROOT}/img/{name}-tall.webp') else ''
     return f'<picture>{t}<img class="panel-bg" src="{base}img/{name}.webp" alt="" width="{w}" height="{h}"' + (' loading="lazy" decoding="async">' if lazy else ' fetchpriority="high">') + '</picture>'
 
+def shot(name, base, sizes, W=(900, 1800), r=(16, 9), lazy=True):
+    """Generated photo from img/photo, decorative, so no alt text."""
+    h = round(W[-1] * r[1] / r[0])
+    return (f'<img src="{base}img/photo/{name}-{W[-1]}.webp" srcset="' + ', '.join(f'{base}img/photo/{name}-{w}.webp {w}w' for w in W) +
+            f'" sizes="{sizes}" alt="" width="{W[-1]}" height="{h}"' + (' loading="lazy" decoding="async">' if lazy else ' fetchpriority="high">'))
+
+def wide(p, name, lazy=True):
+    p.out.append(f'<div class="wide-photo wide-photo--in">{shot(name, p.base, "100vw", lazy=lazy)}</div>')
+
+# «История компании»: put the paragraphs here, one string each, when the client sends them
+HISTORY = ['Скоро здесь появится история компании.']
+
 def about(p):
     p.head()
     S = p.m('section')
@@ -258,6 +270,7 @@ def about(p):
           f'<p class="lead lead--wide lead--end">{inner(L[2])}</p>', txt(s.h2), 'block')
     s = S[2]
     p.add(head2(txt(s.h2)) + '<div class="trio">' + ''.join(f'<p>{inner(x)}</p>' for x in s.select('.prose p')) + '</div>', txt(s.h2))
+    wide(p, 'office')
     s = S[3]
     p.add(head2(txt(s.h2)) + figs(s.select_one('.figs')) + f'<p class="foot-note">{inner(s.select_one(".wide span"))}</p>', txt(s.h2))
     s = S[4]; acc = ''
@@ -265,6 +278,7 @@ def about(p):
         b = l.b.extract()
         acc += f'<details{" open" if i == 0 else ""}><summary><h3>{inner(b)}</h3></summary><p>{inner(l.div)}</p></details>'
     p.add(head2(txt(s.h2)) + f'<div class="acc">{acc}</div>', txt(s.h2))
+    p.add(head2('История компании') + '<div class="story">' + ''.join(f'<p>{x}</p>' for x in HISTORY) + '</div>', 'История', id='history')
     s = S[5]
     p.add(head2(txt(s.h2)) + f'<p class="lead lead--wide">{inner(s.select_one(".lede"))}</p>', txt(s.h2))
     band(p, S[6])
@@ -299,11 +313,11 @@ def brand(p):
 
 def services(p):
     p.head(); S = p.m('section'); r = ''
-    for d in S[0].select('.svc > div'):
+    for i, d in enumerate(S[0].select('.svc > div')):
         sm = d.h3.small; new = ''
         if sm: new = f'<small>{txt(sm)}</small>'; sm.extract()
         P = d.find_all('p', recursive=False)
-        r += (f'<article class="sv"><h2>{nb(txt(d.h3))}{new}</h2><div><p>{inner(P[0])}</p>{rows(d.ul)}<p class="sv-for">{inner(P[1].i)}</p></div></article>')
+        r += (f'<article class="sv"><div class="sv-head"><h2>{nb(txt(d.h3))}{new}</h2>{shot(f"svc-{i+1}", p.base, "(max-width: 860px) 95vw, 36vw", (640, 1200), (3, 2), i > 0)}</div><div><p>{inner(P[0])}</p>{rows(d.ul)}<p class="sv-for">{inner(P[1].i)}</p></div></article>')
     p.add(r, None, 'block block--flush')
     s = S[1]
     p.add(head2(txt(s.h2)) + '<ul class="notes" style="--cols: 4">' + ''.join(f'<li><p>{inner(l)}</p></li>' for l in s('li')) + '</ul>', txt(s.h2))
@@ -312,7 +326,7 @@ def services(p):
 def countries(p):
     p.head(); S = p.m('section'); T = S[0].select('.sec-title'); C = S[0].select('.clist')
     for t, c in zip(T, C):
-        r = ''.join(f'<li><a href="{a["href"]}"><strong>{txt(a.strong)}</strong><span>{txt(a.find_all("span")[1])}</span>'
+        r = ''.join(f'<li><a href="{a["href"]}">{shot(a["href"].strip("/").split("/")[-1], p.base, "180px", (360,))}<strong>{txt(a.strong)}</strong><span>{txt(a.find_all("span")[1])}</span>'
                     f'<em class="arrow">{arrowless(txt(a.em))}</em></a></li>' for a in c('a'))
         p.add(head2(txt(t.h2)) + f'<ul class="clist">{r}</ul>', txt(t.h2))
     p.add(head2(txt(T[2].h2)) + f'<div class="duo"><p class="lead">{inner(S[0].select_one(".lede"))}</p><p>{inner(S[0].select_one(".note"))}</p></div>', txt(T[2].h2))
@@ -323,7 +337,8 @@ def countries(p):
 def country(p):
     p.head(); S = p.m('section'); s = S[0]; c = s.select('.cols2 > div')
     f = ''.join(f'<div><dt>{txt(d.dt)}</dt><dd>{inner(d.dd)}</dd></div>' for d in s.select('.facts > div'))
-    p.add(f'<dl class="facts">{f}</dl>', None, 'block block--flush')
+    p.add(f'<dl class="facts">{f}</dl>', None, 'block block--flush block--facts')
+    wide(p, p.path.split('/')[1], False)
     a = c[1].select_one('.btn-row a')
     p.add(f'<div class="two two--lead"><div>{head2(txt(c[0].h2))}<p class="lead">{inner(c[0].select_one(".lede"))}</p></div>'
           f'<div>{head2(txt(c[1].h2))}{rows(c[1].ul)}<div class="arrows"><a class="arrow" href="{a["href"]}">{txt(a)}</a></div></div></div>', txt(c[0].h2))
@@ -393,6 +408,7 @@ def post(p):
 def partners(p):
     p.head(); S = p.m('section'); s = S[0]; b = s.select('.block'); r = ''
     p.add(f'<p class="lead lead--wide">{inner(b[0].p)}</p>', None, 'block block--flush')
+    wide(p, 'partners', False)
     for d in s.select('.halves > div'):
         ls = ''
         for l in d.select('.logos li'):
@@ -435,7 +451,7 @@ def contact(p):
     btn.parent['class'] = 'send-row'
     f.find('div')['class'] = 'who'
     def of(u, cls): return f'<ul class="{cls}">' + ''.join(f'<li>{inner(l)}</li>' for l in u('li')) + '</ul>'
-    p.add(f'<div class="two two--form"><div>{f}</div><div><div>{head2(txt(H[0]))}{of(o[0], "offices")}</div><div>{head2(txt(H[1]))}{of(o[1], "offices")}</div></div></div>', None, 'block block--flush')
+    p.add(f'<div class="two two--form"><div>{f}</div><div>{head2(txt(H[1]))}{of(o[1], "offices")}</div></div>', None, 'block block--flush')
 
 def privacy(p):
     p.head(); d = p.m.select_one('.doc'); n = d.nav

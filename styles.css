@@ -155,7 +155,7 @@ ul, ol { list-style: none; }
   visibility: visible;
   transition: transform 0.3s var(--ease), visibility 0s;
 }
-.topbar.is-fixed .logo { top: 13px; width: 84px; }
+.topbar.is-fixed .logo { top: 15px; width: 74px; }
 .topbar.is-fixed .topnav { top: 9px; }
 
 .logo {
@@ -164,7 +164,7 @@ ul, ol { list-style: none; }
   left: var(--m);
   z-index: 20;
   display: block;
-  width: 120px;
+  width: 100px;
   color: inherit;
 }
 .logo-svg { display: block; width: 100%; height: auto; }
@@ -188,6 +188,7 @@ ul, ol { list-style: none; }
   line-height: 1.2;
   white-space: nowrap;
 }
+.topnav a[aria-current] { box-shadow: inset 0 0 0 1px currentColor; }
 
 /* ---------- Right rail: menu button + timeline ---------- */
 
@@ -840,7 +841,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   transition: opacity 0.3s var(--ease), visibility 0s;
 }
 .menu-top { flex: none; display: flex; align-items: flex-start; height: 104px; padding-top: 26px; }
-.menu-top .logo-in { width: 120px; }
+.menu-top .logo-in { width: 100px; }
 .menu-lang { display: flex; gap: 14px; margin: 0 calc(var(--rail) - var(--m) + 24px) 0 auto; font-size: 15px; line-height: 22px; }
 .menu-lang a { color: #a3a3a3; }
 .menu-lang a[aria-current="true"],
@@ -940,9 +941,27 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
 @media (max-width: 860px) {
   :root { --rail: 0px; --m: 20px; }
   .topbar.is-fixed { height: 56px; }
-  .topbar.is-fixed .logo { top: 15px; }
-  .topnav { display: none; } /* the same links are in the menu */
-  .logo { top: 20px; left: 20px; width: 84px; }
+  .topbar.is-fixed .logo { top: 16px; }
+  /* A row to swipe under the logo; in the pinned bar it sits between the logo and the button */
+  .topnav {
+    top: 62px;
+    left: 0;
+    right: 0;
+    padding: 0 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .topnav::-webkit-scrollbar { display: none; }
+  .topnav a { flex: none; padding: 9px 12px 10px; font-size: 16px; }
+  .topbar.is-fixed .topnav {
+    top: 9px;
+    left: 106px;
+    right: 60px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 22px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 22px), transparent);
+  }
+  .logo { top: 21px; left: 20px; width: 76px; }
   .rail { position: static; width: auto; background: none; }
   .timeline { display: none; }
   .burger {
@@ -1011,7 +1030,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .menu-close::before, .menu-close::after { left: 11px; right: 11px; }
   .menu-lang { margin-right: 52px; }
   .menu-top { height: 68px; padding-top: 21px; }
-  .menu-top .logo-in { width: 84px; }
+  .menu-top .logo-in { width: 76px; }
   .menu-body { padding-top: 20px; }
   .menu-nav { gap: 4px; font-size: 34px; }
   .menu-side { margin-top: 36px; padding: 28px 0 0; gap: 32px 20px; border-left: 0; border-top: 1px solid #4a4a4a; }
