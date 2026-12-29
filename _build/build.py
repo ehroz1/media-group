@@ -562,8 +562,11 @@ def contact(p):
     p.add(f'<div class="two two--form"><div>{f}<noscript><style>.step {{ display: grid !important; visibility: visible !important; grid-area: auto !important; }} .step-bar, .step-next {{ display: none !important; }} .send[type=submit] {{ display: block !important; }}</style></noscript></div><div>{head2(txt(H[1]))}{of(o[1], "offices")}</div></div>', None, 'block block--flush')
 
 def press(p):
-    """Other media about us; to add one, put a line into content/press.json, the newest first."""
+    """Other media about us; to add one, put a line into content/press.json, the newest first; covers are 16:9 in img/press."""
     p.head()
+    for i in p.m.ol('img'):
+        i['src'] = f'{p.base}img/press/{i["src"][6:]}.webp'
+        i.attrs |= dict(alt='', width='1000', height='563', loading='lazy', decoding='async')
     p.add(f'<ol class="press">{inner(p.m.ol)}</ol>', None, 'block block--flush')
     p.add(f'<nav class="pager" aria-label="Соседние страницы"><a class="prev" href="{p.base}news/">Новости</a><a class="next" href="{p.base}team/">Команда</a></nav>')
 
@@ -600,7 +603,7 @@ def find(p):
     m = BeautifulSoup('\n'.join(p.out), 'html.parser')
     own = {txt(e.find(['h2', 'h3'])): thumb(e.img) for e in m.select('.sv, .people li')}
     pic = (m.select_one('.wide-photo img, .panel-bg, .cover img') if p.path.startswith('news/') or m.select('.wide-photo, .panel-bg')
-           else m.select_one('.mb-photo img, .shot:not(.shot--logo) img, img.shot, .sv-head img, .people img, .clist img'))
+           else m.select_one('.mb-photo img, .shot:not(.shot--logo) img, img.shot, .sv-head img, .people img, .clist img, .press img'))
     if p.path.startswith('topics/'):  # a topic about our media shows that media
         pic = next(({'src': f'img/{b[0]}.webp'} for b in BRAND.values() if b[2] == txt(soup(p.d['main']).h1)), pic)
     pic = thumb(pic) or ('icon' if os.path.exists(f'{ROOT}/img/{p.path}.svg') else '')
