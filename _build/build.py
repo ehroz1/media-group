@@ -486,7 +486,7 @@ def post(p):
     if src:
         body += f'<p class="source">{inner(src)}</p>'.replace(' ↗', '')
     cov = m.select_one('.cover img')
-    if cov: # 16:9 with the whole photo inside, see covers.py
+    if cov: # 16:9, see covers.py
         cov = f'<figure class="cover">{img(a["cover"], p.base, cov.get("alt", ""), "(max-width: 860px) 95vw, 50vw", True, False)}</figure>'
     long = ' at-title--long' if len(txt(m.h1)) > 70 else ''
     lead = f'<p class="lead">{inner(lede)}</p>' if lede else ''
@@ -563,20 +563,45 @@ HUB = json.load(open(f'{HERE}/hub.json'))
 T = dict(about=about, media=media, services=services, countries=countries, news=news, partners=partners, team=team, contact=contact, privacy=privacy)
 SUB = dict(media=brand, countries=country, topics=topic, news=post)
 KIND = dict(media='Медиа', countries='Страна', topics='Тема', news='Новость')
-FIND = [['WE Media Group', '', 'Страница', '', '']]  # search.json: title, address, kind, first line, whole text
+# Square photos for the search results: img/find/<name>.webp, made once from the photo of the page.
+# FOCUS moves the square to the subject, in % from the left (or from the top for upright photos);
+# after changing it delete the file and build again
+FOCUS = {'office': 82, '681e2b9fb3': 100, '68771ff79e': 60, '4c65f201dc': 0, 'e1bb8b16b5': 0, 'd3ff1fd939': 38}
+def thumb(e):
+    if not e: return ''
+    src = re.sub(r'^(\.\./)+', '', e['src']); name = re.sub(r'-(16|360|640|900|1200|1800)$', '', os.path.basename(src)[:-5])
+    out = f'{ROOT}/img/find/{name}.webp'
+    if not os.path.exists(out):
+        from PIL import Image  # only when a photo is new
+        whole = f'{ROOT}/{os.path.dirname(src)}/{name}.webp'  # the uncut cover
+        i = Image.open(whole if os.path.exists(whole) else f'{ROOT}/{src}').convert('RGB'); a = min(i.size)
+        at = FOCUS.get(name, 50 if i.width > i.height else 12) / 100
+        x, y = round((i.width - a) * at), round((i.height - a) * at)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        i.resize((168, 168), Image.LANCZOS, (x, y, x + a, y + a)).save(out, quality=78, method=6)
+    return name
+
+# search.json: title, address, kind, first line, whole text, photo
+FIND = [['WE Media Group', '', 'Страница', '', '', thumb({'src': 'img/hero.webp'})]]
 NAV = {a['href'].strip('./'): txt(a) for a in BeautifulSoup(INDEX, 'html.parser').select('.menu-nav a')}
 def find(p):
     m = BeautifulSoup('\n'.join(p.out), 'html.parser')
+    own = {txt(e.find(['h2', 'h3'])): thumb(e.img) for e in m.select('.sv, .people li')}
+    pic = (m.select_one('.wide-photo img, .panel-bg, .cover img') if p.path.startswith('news/') or m.select('.wide-photo, .panel-bg')
+           else m.select_one('.mb-photo img, .shot:not(.shot--logo) img, img.shot, .sv-head img, .people img, .clist img'))
+    if p.path.startswith('topics/'):  # a topic about our media shows that media
+        pic = next(({'src': f'img/{b[0]}.webp'} for b in BRAND.values() if b[2] == txt(soup(p.d['main']).h1)), pic)
+    pic = thumb(pic)
     for e in m.select('.crumbs, .credit, .cards, .pager, .band, form, .jump, .at-meta, img'): e.decompose()
     t = txt(soup(p.d['main']).h1); kind, sub = p.path.split('/')[0], '/' in p.path
     if p.path == 'services':
-        for a in m.select('.sv'): FIND.append([re.sub(r'\s+', ' ', a.h2.find(string=True)).strip(), f'services/#{a["id"]}', 'Услуга', txt(a.select_one('h2').find_next('p')), txt(a)])
+        for a in m.select('.sv'): FIND.append([re.sub(r'\s+', ' ', a.h2.find(string=True)).strip(), f'services/#{a["id"]}', 'Услуга', txt(a.select_one('h2').find_next('p')), txt(a), own[txt(a.find(['h2', 'h3']))]])
     if p.path == 'team':
-        for a in m.select('.people li'): FIND.append([txt(a.h3), 'team/', 'Команда', txt(a.p), txt(a)])
+        for a in m.select('.people li'): FIND.append([txt(a.h3), 'team/', 'Команда', txt(a.p), txt(a), own[txt(a.find(['h2', 'h3']))]])
     if p.path in NAV: t = NAV[p.path]  # «Услуги», not «Что мы делаем для клиентов»
     lead = m.select_one('.ph-lede, .lead')
     if kind == 'countries' and sub: lead.insert(0, f'{txt(m.select_one(".facts dd"))}. ')  # the capital first
-    FIND.append([t, p.path + '/', KIND[kind] if sub else 'Страница', txt(lead) or p.d['desc'], txt(m) if p.path not in ('services', 'team', 'news') else ''])
+    FIND.append([t, p.path + '/', KIND[kind] if sub else 'Страница', txt(lead) or p.d['desc'], txt(m) if p.path not in ('services', 'team', 'news') else '', pic])
 for path in sorted(PAGES):
     pg = Page(path)
     (SUB[path.split('/')[0]] if '/' in path else T[path])(pg)

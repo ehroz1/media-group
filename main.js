@@ -569,7 +569,7 @@
     const load = () => {
       if (!data) {
         data = fetch(`${base}search.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-          .then((rows) => rows.map(([t, u, k, d, x]) => ({ t, u, k, d, lt: tidy(t), ld: tidy(d), lx: tidy(x) })));
+          .then((rows) => rows.map(([t, u, k, d, x, p]) => ({ t, u, k, d, p, lt: tidy(t), ld: tidy(d), lx: tidy(x) })));
         data.catch(() => { data = null; });
       }
       return data;
@@ -632,6 +632,13 @@
         mark(b, r.t, words);
         mark(d, r.d, words);
         a.append(k, b, d);
+        if (r.p) {
+          const img = new Image(168, 168);
+          img.alt = '';
+          img.decoding = 'async';
+          img.src = `${base}img/find/${r.p}.webp`;
+          a.append(img);
+        }
         li.append(a);
         return li;
       }));
