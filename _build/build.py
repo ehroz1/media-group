@@ -55,10 +55,27 @@ def img(key, base, alt='', sizes='', small=False, lazy=True, cls=''):
     c = f' class="{cls}"' if cls else ''
     return f'<img{c} src="{src}"{ss} alt="{esc(alt)}" width="{w}" height="{h}"{load}>'
 
+# The icon of the platform stands where «@» or its address was
+HOSTS = {'instagram.com': 'instagram', 'tiktok.com': 'tiktok', 'youtube.com': 'youtube', 't.me': 'telegram', 'facebook.com': 'facebook', 'threads.com': 'threads', 'threads.net': 'threads', 'linkedin.com': 'linkedin'}
+NAMES = {'tiktok': 'TikTok', 'youtube': 'YouTube', 'linkedin': 'LinkedIn'}
+ICON = '<i class="ic ic-{}" aria-hidden="true"></i>'
+def icons(s):
+    def link(m):
+        a, body = m.groups(); host = re.search(r'href="https?://(?:www\.)?([^/"]+)', a)
+        n = HOSTS.get(host.group(1)) if host else None
+        if not n or 'class="ic ' in body: return m.group(0)
+        i = ICON.format(n)
+        if '</b><span>' in body: body = re.sub(r'<span>@?', f'<span>{i}', body)            # windows with accounts
+        elif re.match(r'\s*(<\w+>)*@', body): body = body.replace('@', i, 1)                # @name
+        elif re.match(r'(www\.)?' + re.escape(host.group(1)) + '/', body): body = i.replace('aria-hidden="true"', f'role="img" aria-label="{NAMES.get(n, n.title())}"') + body.rstrip('/').split('/')[-1].lstrip('@')  # t.me/name
+        return a + body + '</a>'
+    s = re.sub(r'(<a [^>]*>)((?:(?!</a>).)*)</a>', link, s, flags=re.S)
+    return re.sub(r'(Instagram|Telegram|TikTok|YouTube|Threads) @(?=\w)', lambda m: m[1] + ' ' + ICON.format(m[1].lower()), s)  # plain text
+
 # ---------- shell ----------
 INDEX = open(f'{ROOT}/index.html').read()
 # index.html itself: keep its links pointing at our own pages
-NEW = re.sub(r'(<h[23][^>]*>)([^<]+)(?=</h)', lambda m: m.group(1) + nb(m.group(2)), glue(relink(INDEX, './')))
+NEW = re.sub(r'(<h[23][^>]*>)([^<]+)(?=</h)', lambda m: m.group(1) + nb(m.group(2)), icons(glue(relink(INDEX, './'))))
 if NEW != INDEX: open(f'{ROOT}/index.html', 'w').write(NEW); INDEX = NEW
 SHELL_TOP = INDEX[INDEX.index('<body>') + 6:INDEX.index('<main id="main"')]
 SHELL_END = INDEX[INDEX.index('</main>') + 7:]
@@ -157,7 +174,7 @@ class Page:
 </head>
 <body class="inner page-{kind}{ph}{" by-" + s.path.split("/")[1] if s.path.startswith("media/") else ""}">{shell(SHELL_TOP, b, s.path)}<main id="main" tabindex="-1">
 
-{glue(windows(s, chr(10).join(s.out)))}
+{icons(glue(windows(s, chr(10).join(s.out))))}
 
   </main>{shell(SHELL_END_PLAIN if kind in NO_CTA else SHELL_END, b, s.path)}'''
 
@@ -193,7 +210,7 @@ def rows(ul, cls=''):
 
 def links(ul):
     return '<ul class="rows rows--links">' + ''.join(
-        f'<li><a href="{l.a["href"]}" target="_blank" rel="noopener noreferrer">{arrowless(txt(l.a))}</a></li>' for l in ul('li')) + '</ul>'
+        f'<li><a href="{l.a["href"]}" target="_blank" rel="noopener noreferrer">{"" if "/" in txt(l.a) else ICON.format("site")}{arrowless(txt(l.a))}</a></li>' for l in ul('li')) + '</ul>'
 
 def band(p, sec):
     """The closing call: one big line and the two actions."""

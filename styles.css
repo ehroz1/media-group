@@ -563,6 +563,18 @@ main,
 .plat-pop a:hover span,
 .plat-pop a:focus-visible span { color: inherit; }
 
+/* ---------- Icons of the platforms, in the colour of the text around ---------- */
+
+.ic { display: inline-block; flex: none; width: 1em; height: 1em; margin-right: 0.38em; vertical-align: -0.13em; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+.ic-instagram { --ic: url(./img/icons/instagram.svg); }
+.ic-tiktok { --ic: url(./img/icons/tiktok.svg); }
+.ic-youtube { --ic: url(./img/icons/youtube.svg); }
+.ic-telegram { --ic: url(./img/icons/telegram.svg); }
+.ic-facebook { --ic: url(./img/icons/facebook.svg); }
+.ic-threads { --ic: url(./img/icons/threads.svg); }
+.ic-linkedin { --ic: url(./img/icons/linkedin.svg); }
+.ic-site { --ic: url(./img/icons/site.svg); } /* our own sites, next to the accounts */
+
 /* ---------- Our media: sticky slides, the only motion on the page ---------- */
 
 /* The heading arrives full size, then pins as a slim bar while the slides change.
