@@ -148,6 +148,8 @@ class Page:
   <meta property="og:locale" content="ru_RU">
   <meta property="og:type" content="{'article' if s.path.startswith('news/') else 'website'}">
   <meta name="theme-color" content="#FCFCFC">
+  <link rel="sitemap" type="application/xml" href="https://wemedia.group/sitemap.xml">
+  <link rel="alternate" type="text/plain" title="llms.txt" href="https://wemedia.group/llms.txt">
   <link rel="preload" href="{b}fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{b}fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{b}styles.css">
