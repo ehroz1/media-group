@@ -122,11 +122,9 @@ class Page:
     def head(s, extra=''):
         """Plain page head: path, title, one line of text."""
         h, l = s.m.h1, s.m.select_one('.page-head .lede')
-        lab = s.m.select_one('.page-head .label')
         size = ' ph-title--long' if len(txt(h)) > 24 else ''
-        code = f'<p class="ph-code">{txt(lab)}</p>' if lab else ''
         lede = f'<p class="ph-lede">{inner(l)}</p>' if l else ''
-        s.add(f'{s.crumbs()}\n<div class="ph-in">{code}<h1 class="ph-title{size}">{nb(inner(h))}</h1>{lede}</div>{extra}', txt(h), 'ph')
+        s.add(f'{s.crumbs()}\n<div class="ph-in"><h1 class="ph-title{size}">{nb(inner(h))}</h1>{lede}</div>{extra}', txt(h), 'ph')
 
     def html(s):
         t, d = esc(s.d['title']), esc(s.d['desc'])
@@ -315,7 +313,7 @@ def services(p):
 def countries(p):
     p.head(); S = p.m('section'); T = S[0].select('.sec-title'); C = S[0].select('.clist')
     for t, c in zip(T, C):
-        r = ''.join(f'<li><a href="{a["href"]}"><span class="idx">{txt(a.select_one(".code"))}</span><strong>{txt(a.strong)}</strong><span>{txt(a.find_all("span")[1])}</span>'
+        r = ''.join(f'<li><a href="{a["href"]}"><strong>{txt(a.strong)}</strong><span>{txt(a.find_all("span")[1])}</span>'
                     f'<em class="arrow">{arrowless(txt(a.em))}</em></a></li>' for a in c('a'))
         p.add(head2(txt(t.h2)) + f'<ul class="clist">{r}</ul>', txt(t.h2))
     p.add(head2(txt(T[2].h2)) + f'<div class="duo"><p class="lead">{inner(S[0].select_one(".lede"))}</p><p>{inner(S[0].select_one(".note"))}</p></div>', txt(T[2].h2))
