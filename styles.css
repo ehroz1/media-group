@@ -429,6 +429,23 @@ main,
 .arrow--muted { color: var(--gray); }
 .arrow--muted:hover { color: var(--ink); }
 
+/* The two main actions as buttons, same pair as in the pinned bar and the menu */
+.btns { gap: 12px; }
+.btns .arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  padding: 0 26px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 17px;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+.btns .arrow--muted { background: none; color: var(--ink); }
+
 .idx {
   font-family: var(--sans);
   font-size: var(--fs-xs);
@@ -1203,6 +1220,8 @@ body:has(.plat.is-open) .cta { visibility: hidden; } /* never over an open accou
 .cta.on-dark .cta-main { background: var(--bg); color: var(--ink); }
 @media (hover: hover) {
   .cta a:hover { background: var(--ink); color: var(--bg); }
+  .btns .arrow:hover { background: #444; color: var(--bg); }
+  .btns .arrow--muted:hover { background: var(--ink); color: var(--bg); }
   .cta a.cta-main:hover { background: #444; }
   .cta.on-dark a:hover { background: #444; }
   .cta.on-dark a.cta-main:hover { background: #d9d9d9; }
@@ -1210,6 +1229,7 @@ body:has(.plat.is-open) .cta { visibility: hidden; } /* never over an open accou
 @media (max-width: 860px) {
   .cta { left: 0; right: 0; border-left-width: 0; padding-bottom: env(safe-area-inset-bottom); }
   .cta a { flex: 1 1 50%; padding: 0 6px; font-size: 15px; }
+  .btns { flex-direction: column; align-items: stretch; }
   .cta a::after { content: none; }
 }
 @media (prefers-reduced-motion: reduce) {

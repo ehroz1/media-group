@@ -198,7 +198,7 @@ def links(ul):
 def band(p, sec):
     """The closing call: one big line and the two actions."""
     a = sec.select('.btn-row a')
-    p.add(f'<p class="band-text">{nb(inner(sec.select_one(".statement")))}</p>\n<div class="arrows">'
+    p.add(f'<p class="band-text">{nb(inner(sec.select_one(".statement")))}</p>\n<div class="arrows btns">'
           f'<a class="arrow" href="{a[0]["href"]}">{txt(a[0])}</a><a class="arrow arrow--muted" href="{a[1]["href"]}">{txt(a[1])}</a></div>', None, 'band', 'band')
 
 def pager(p, sec):
