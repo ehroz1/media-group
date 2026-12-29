@@ -1076,6 +1076,9 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .menu-side { margin-top: 36px; padding: 28px 0 0; gap: 32px 20px; border-left: 0; border-top: 1px solid #4a4a4a; }
   .menu-actions a { padding: 0 6px; font-size: 15px; }
   .menu-actions a::after { content: none; }
+  /* Pinned to the bottom of the screen, the list scrolls behind */
+  .menu { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .menu-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1; padding-bottom: env(safe-area-inset-bottom); border-width: 1px 0 0; background: var(--ink); }
 }
 
 /* ---------- Micro-motion ----------
