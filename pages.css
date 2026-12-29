@@ -44,10 +44,12 @@
 /* Photo head of a media */
 .panel--page { min-height: 86vh; min-height: 86svh; }
 .panel--page .panel-top { padding-top: 104px; }
-.pg-logo { width: auto; height: 40px; margin-bottom: 28px; }
-.pg-logo.bm-tech { height: 32px; }
-.pg-logo.bm-g24 { height: 52px; }
-.pg-logo.bm-off { height: 26px; }
+/* The logo is the title: widths balance the marks by eye */
+.pg-logo { width: 46%; margin-top: 20px; }
+.pg-logo img { width: 100%; height: auto; }
+.pg-logo.bm-tech { width: 38%; }
+.pg-logo.bm-g24 { width: 17%; }
+.pg-logo.bm-off { width: 42%; }
 .arrows--col { flex-direction: column; align-items: flex-start; margin-top: 4px; }
 
 /* ---------- Lists ---------- */
@@ -120,10 +122,7 @@
 .mb { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 32px var(--m); padding: 28px 0 72px; border-top: 1px solid var(--ink); }
 .mb:last-child { padding-bottom: 0; }
 .mb-photo { position: relative; display: block; align-self: start; background: #111; }
-.mb-photo > img:first-child { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; filter: brightness(0.6); }
-.mb-logo { position: absolute; inset: 0; margin: auto; width: 34%; height: auto; }
-.mb-logo.bm-g24 { width: 15%; }
-.mb-logo.bm-off { width: 30%; }
+.mb-photo > img:first-child { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
 .mb-text { display: flex; flex-direction: column; align-items: flex-start; }
 .mb-text h2 { margin: 6px 0 22px; font-family: var(--sans); font-size: var(--fs-h); font-weight: 520; line-height: 1.05; letter-spacing: -0.03em; }
 .mb-text .arrow { margin-top: 24px; }
@@ -305,8 +304,10 @@
   .wide-photo { height: 46svh; }
   .panel--page { min-height: 72svh; }
   .panel--page .panel-top { padding-top: 84px; }
-  .panel--page .panel-h { font-size: clamp(38px, 12vw, 80px); line-height: 1; }
-  .pg-logo { zoom: 0.8; margin-bottom: 20px; }
+  .pg-logo { width: 74%; }
+  .pg-logo.bm-tech { width: 66%; }
+  .pg-logo.bm-g24 { width: 36%; }
+  .pg-logo.bm-off { width: 70%; }
   .block--intro .figs { margin-top: 52px; }
   .arrows--col { margin-top: 0; }
   .two, .mb, .sv, .pg, .doc, .at, .two--form { grid-template-columns: minmax(0, 1fr); }

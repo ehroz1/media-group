@@ -440,7 +440,7 @@ main,
 }
 .lead + .notes,
 .duo + .notes { margin-top: 64px; }
-.notes .idx { display: block; margin-bottom: 10px; }
+.notes p:only-child { font-family: var(--sans); font-size: var(--fs-m); font-weight: 450; line-height: 1.35; }
 .notes h3 {
   margin-bottom: 10px;
   font-family: var(--sans);
@@ -612,16 +612,11 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   padding: 0 var(--m);
   text-align: center;
 }
-.slide-logo { flex: none; width: 28%; height: auto; }
+.slide-logo { flex: none; width: 28%; }
+.slide-logo img { width: 100%; height: auto; }
 .lg-g24 { width: 11%; }
 .lg-we { width: min(15.5%, 20vh); }
 .slide-text { max-width: 34em; }
-.slide-text h3 {
-  font-family: var(--sans);
-  font-size: var(--fs-l);
-  font-weight: 520;
-  line-height: 1.2;
-}
 .slide-text p { text-wrap: balance; margin-top: 8px; font-size: var(--fs-m); line-height: 1.4; }
 .slide-text em {
   display: block;
@@ -674,7 +669,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
 .acc details:first-child { border-top: 1px solid var(--line); }
 .acc summary {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 24px;
+  grid-template-columns: minmax(0, 1fr) 24px;
   align-items: baseline;
   padding: 18px 0;
   cursor: pointer;
@@ -701,7 +696,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   letter-spacing: -0.012em;
 }
 .acc summary:hover h3 { color: var(--gray); }
-.acc p { max-width: 44em; padding: 0 48px 26px; }
+.acc p { max-width: 44em; padding: 0 48px 26px 0; }
 
 /* ---------- Trust ---------- */
 
@@ -999,8 +994,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .slide-logo.lg-g24 { width: 26%; }
   .slide-logo.lg-we { width: 36%; }
   .slide-text { width: 100%; }
-  .acc summary { grid-template-columns: 32px minmax(0, 1fr) 24px; }
-  .acc p { padding: 0 24px 22px 32px; }
+  .acc p { padding: 0 24px 22px 0; }
   .topics ol { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .region li > div { margin-top: 14px; }
   .site-foot { padding-top: 64px; }

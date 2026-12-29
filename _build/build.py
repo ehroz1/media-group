@@ -179,8 +179,7 @@ def notes(ul, cols=None):
     li = ul.find_all('li', recursive=False)
     r = ''
     for l in li:
-        i = l.select_one('.label')
-        r += '<li>' + (f'<span class="idx">{txt(i)}</span>' if i else '') + f'<h3>{nb(inner(l.h3))}</h3><p>{inner(l.p)}</p></li>'
+        r += f'<li><h3>{nb(inner(l.h3))}</h3><p>{inner(l.p)}</p></li>'
     return f'<ul class="notes" style="--cols: {cols or (4 if len(li) == 4 else 3)}">{r}</ul>'
 
 def rows(ul, cls=''):
@@ -264,7 +263,7 @@ def about(p):
     s = S[4]; acc = ''
     for i, l in enumerate(s.select('.numbered > li')):
         b = l.b.extract()
-        acc += f'<details{" open" if i == 0 else ""}><summary><span class="idx">0{i+1}</span><h3>{inner(b)}</h3></summary><p>{inner(l.div)}</p></details>'
+        acc += f'<details{" open" if i == 0 else ""}><summary><h3>{inner(b)}</h3></summary><p>{inner(l.div)}</p></details>'
     p.add(head2(txt(s.h2)) + f'<div class="acc">{acc}</div>', txt(s.h2))
     s = S[5]
     p.add(head2(txt(s.h2)) + f'<p class="lead lead--wide">{inner(s.select_one(".lede"))}</p>', txt(s.h2))
@@ -275,17 +274,17 @@ def media(p):
     for b in S[0].select('.brand'):
         a = b.select_one('.more a'); slug = a['href'].strip('/').split('/')[-1]; ph, lg, nm, c = BRAND[slug]
         t = b.select('p')[0]
-        r += (f'<article class="mb"><a class="mb-photo" href="{a["href"]}" tabindex="-1" aria-hidden="true"><img src="{p.base}img/{ph}.webp" alt="" width="1400" height="788" loading="lazy" decoding="async">'
-              f'<img class="mb-logo {c}" src="{p.base}logos/{lg}.svg" alt="" width="160" height="40" loading="lazy" decoding="async"></a>'
+        r += (f'<article class="mb"><a class="mb-photo" href="{a["href"]}" tabindex="-1" aria-hidden="true"><img src="{p.base}img/{ph}.webp" alt="" width="1400" height="788" loading="lazy" decoding="async"></a>'
               f'<div class="mb-text"><p class="idx">{txt(b.select_one(".label"))}</p><h2>{txt(b.h2)}</h2><p>{inner(t)}</p><a class="arrow" href="{a["href"]}">{arrowless(txt(a))}</a></div></article>')
     p.add(r, None, 'block block--flush')
     p.add(head2(txt(S[1].h2)) + rows(S[1].ul, 'rows--big'), txt(S[1].h2))
     band(p, S[2])
 
 def brand(p):
-    slug = p.path.split('/')[1]; ph, lg, nm, c = BRAND[slug]; H = p.m.select_one('.page-head'); a = H.select('.btn-row a')
-    p.add(f'{photo(ph, p.base, False)}<div class="panel-top">{p.crumbs()}<div><img class="pg-logo {c}" src="{p.base}logos/{lg}.svg" alt="" width="160" height="40">'
-          f'<p class="panel-meta">{txt(H.select_one(".label"))}</p><h1 class="panel-h">{txt(H.h1)}</h1></div></div>', txt(H.h1), 'panel panel--text panel--page', 'top')
+    slug = p.path.split('/')[1]; ph, lg, nm, c = BRAND[slug]; H = p.m.select_one('.page-head')
+    lw, lh = (round(float(x)) for x in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)', open(f'{ROOT}/logos/{lg}.svg').read()).groups()); a = H.select('.btn-row a')
+    p.add(f'{photo(ph, p.base, False)}<div class="panel-top">{p.crumbs()}<div>'
+          f'<p class="panel-meta">{txt(H.select_one(".label"))}</p><h1 class="pg-logo {c}"><img src="{p.base}logos/{lg}.svg" alt="{esc(txt(H.h1))}" width="{lw}" height="{lh}"></h1></div></div>', txt(H.h1), 'panel panel--text panel--page', 'top')
     S = p.m('section')
     p.add(f'<div class="duo"><p class="lead">{inner(H.select_one(".lede"))}</p><div class="arrows arrows--col"><a class="arrow" href="{a[0]["href"]}">{txt(a[0])}</a>'
           f'<a class="arrow arrow--muted" href="{a[1]["href"]}">{txt(a[1])}</a></div></div>' + figs(S[0].select_one('.figs')) +
@@ -307,7 +306,7 @@ def services(p):
         r += (f'<article class="sv"><h2>{nb(txt(d.h3))}{new}</h2><div><p>{inner(P[0])}</p>{rows(d.ul)}<p class="sv-for">{inner(P[1].i)}</p></div></article>')
     p.add(r, None, 'block block--flush')
     s = S[1]
-    p.add(head2(txt(s.h2)) + '<ul class="notes" style="--cols: 4">' + ''.join(f'<li><span class="idx">0{i+1}</span><p>{inner(l)}</p></li>' for i, l in enumerate(s('li'))) + '</ul>', txt(s.h2))
+    p.add(head2(txt(s.h2)) + '<ul class="notes" style="--cols: 4">' + ''.join(f'<li><p>{inner(l)}</p></li>' for l in s('li')) + '</ul>', txt(s.h2))
     band(p, S[2])
 
 def countries(p):
@@ -407,7 +406,7 @@ def partners(p):
     p.add('<ul class="notes" style="--cols: 3">' + ''.join(f'<li><h3>{nb(txt(d.h3))}</h3><p>{inner(d.p)}</p></li>' for d in s.select('.pgroups > div')) + '</ul>')
     s = S[1]; p.add(head2(txt(s.h2)) + LOGOS.replace('./partners/', p.base + 'partners/') + f'<p class="foot-note">{inner(s.select_one(".note"))}</p>', txt(s.h2))
     s = S[2]
-    p.add(head2(txt(s.h2)) + '<ul class="notes" style="--cols: 4">' + ''.join(f'<li><span class="idx">0{i+1}</span><p>{inner(l)}</p></li>' for i, l in enumerate(s('li'))) + '</ul>', None)
+    p.add(head2(txt(s.h2)) + '<ul class="notes" style="--cols: 4">' + ''.join(f'<li><p>{inner(l)}</p></li>' for l in s('li')) + '</ul>', None)
     band(p, S[3])
 
 def team(p):
