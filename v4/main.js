@@ -22,6 +22,45 @@
   });
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
 
+  menu.querySelectorAll('.menu-nav a').forEach((a, i) => a.style.setProperty('--i', i));
+
+  /* ---------- Section hairlines: drawn once ---------- */
+  if (!reduce && 'IntersectionObserver' in window) {
+    root.classList.add('js');
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-seen');
+      io.unobserve(e.target);
+    }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.head').forEach((el) => io.observe(el));
+  }
+
+  /* ---------- Accordion: height eases open and shut ---------- */
+  if (!reduce && Element.prototype.animate) {
+    document.querySelectorAll('.acc details').forEach((d) => {
+      const summary = d.querySelector('summary');
+      let anim = null;
+      summary.addEventListener('click', (e) => {
+        e.preventDefault();
+        const from = d.offsetHeight;
+        const opening = !d.open || d.classList.contains('is-closing');
+        if (anim) anim.cancel();
+        d.classList.toggle('is-closing', !opening);
+        d.open = true;
+        const edges = d.offsetHeight - d.clientHeight; // borders
+        const to = opening ? d.offsetHeight : summary.offsetHeight + edges;
+        d.style.overflow = 'hidden';
+        anim = d.animate({ height: [`${from}px`, `${to}px`] }, { duration: 300, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)' });
+        anim.onfinish = () => {
+          anim = null;
+          d.open = opening;
+          d.classList.remove('is-closing');
+          d.style.overflow = '';
+        };
+      });
+    });
+  }
+
   /* ---------- Timeline thumb + media slides ---------- */
   const thumb = document.getElementById('thumb');
   const timeline = thumb.parentElement;

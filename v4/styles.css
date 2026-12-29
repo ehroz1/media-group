@@ -312,7 +312,7 @@ main,
   font-weight: 520;
   line-height: 1.3;
 }
-.arrow::after { content: " \2192"; font-weight: 360; }
+.arrow::after { content: "\2192"; display: inline-block; margin-left: 0.3em; font-weight: 360; }
 .arrow:hover { color: var(--gray); }
 .arrow--muted { color: var(--gray); }
 .arrow--muted:hover { color: var(--ink); }
@@ -508,15 +508,18 @@ main,
   list-style: none;
 }
 .acc summary::-webkit-details-marker { display: none; }
+/* Plus / minus drawn with two bars, so the vertical one can fold away */
 .acc summary::after {
-  content: "+";
-  font-family: var(--sans);
-  font-size: var(--fs-lm);
-  font-weight: 300;
-  line-height: 1;
-  text-align: right;
+  content: "";
+  align-self: center;
+  justify-self: end;
+  width: 15px;
+  height: 15px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
 }
-.acc details[open] summary::after { content: "\2212"; }
+.acc details[open]:not(.is-closing) summary::after { background-size: 100% 1.5px, 1.5px 0; }
 .acc h3 {
   font-family: var(--sans);
   font-size: var(--fs-lm);
@@ -583,7 +586,8 @@ main,
 .topics p { margin-top: 10px; font-size: var(--fs-s); line-height: 1.55; }
 
 /* Company news: photo, headline, then date and topic. The whole card is the link */
-.cards img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.shot { display: block; width: 100%; overflow: hidden; }
+.cards img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 .cards li > div { order: 1; margin: 18px 0 12px; }
 .cards h3 a::after { content: ""; position: absolute; inset: 0; }
 .cards time { order: 2; }
@@ -851,4 +855,81 @@ main,
   font-size: var(--fs-xs);
   font-weight: 500;
   color: var(--gray);
+}
+
+/* ---------- Micro-motion ----------
+   Short answers to a pointer or a tap. Nothing here moves content on scroll:
+   the only scroll cue is the section hairline, drawn once. */
+
+@media (prefers-reduced-motion: no-preference) {
+  a, .acc h3, .thumb { transition: color 0.25s, background-color 0.25s, opacity 0.2s; }
+  .arrow::after,
+  .acc h3,
+  .menu-close,
+  .slide-logo { transition: transform 0.35s var(--ease), color 0.25s; }
+  .acc summary::after { transition: background-size 0.3s var(--ease); }
+  .shot img { transition: transform 0.7s var(--ease); }
+  .logos img { transition: filter 0.3s, transform 0.35s var(--ease); }
+
+  /* Underline that draws from the left */
+  .geo a,
+  .foot-nav a,
+  .foot-cols a,
+  .foot-base a,
+  .menu-nav a,
+  .menu-side a,
+  .topics h3 a,
+  .region .tag {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.4s var(--ease), color 0.25s;
+  }
+
+  /* Section hairline */
+  .js .head { position: relative; border-top-color: transparent; }
+  .js .head::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: 0 0;
+    transition: transform 0.9s var(--ease);
+  }
+  .js .head.is-seen::before { transform: none; }
+
+  /* Menu links arrive one after another */
+  .menu.is-open .menu-nav a { animation: menu-in 0.35s var(--ease) both; animation-delay: calc(0.08s + var(--i, 0) * 0.025s); }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(8px); } }
+}
+.foot-cols a, .menu-side a { width: fit-content; }
+
+@media (hover: hover) {
+  .arrow:hover::after { transform: translateX(6px); }
+  .geo a:hover,
+  .foot-nav a:hover,
+  .foot-cols a:hover,
+  .foot-base a:hover,
+  .menu-nav a:hover,
+  .menu-side a:hover,
+  .cards li:hover h3 a,
+  .region h3 a:hover,
+  .region .tag:hover { background-size: 100% 1px; }
+  .cards li:hover .shot img { transform: scale(1.03); }
+  .logos li:hover img { filter: none; transform: scale(1.05); }
+  .logos li:hover img.solid { filter: brightness(0); }
+  .slide:hover .slide-logo { transform: scale(1.03); }
+  .acc summary:hover h3 { transform: translateX(6px); }
+  .burger:hover span:nth-child(2) { transform: scaleX(0.6); }
+  .menu-close:hover { transform: rotate(90deg); }
+  .thumb:hover { background: var(--ink); color: var(--bg); }
+}
+
+/* Tap feedback, mostly for phones */
+.arrow:active, .geo a:active, .biglist a:active, .cards li:active, .region h3 a:active, .burger:active { opacity: 0.55; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-logo, .acc h3, .logos img, .shot img, .arrow::after, .menu-close, .burger span { transform: none !important; }
 }
