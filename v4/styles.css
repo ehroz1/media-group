@@ -431,6 +431,7 @@ main,
 }
 .slide-logo { flex: none; width: 38%; height: auto; }
 .lg-g24 { width: 15%; }
+.lg-we { width: 15%; }
 .slide-text { max-width: 30em; }
 .slide-text h3 {
   font-family: var(--sans);
@@ -813,7 +814,7 @@ main,
   .slide-bg--tech { transform-origin: 50% 0; }
   .slide-bg--right { object-position: 82% 50%; }
   .slide-logo { width: 68%; }
-  .slide-logo.lg-g24 { width: 34%; }
+  .slide-logo.lg-g24, .slide-logo.lg-we { width: 34%; }
   .slide-text { width: 100%; }
   .acc summary { grid-template-columns: 32px minmax(0, 1fr) 24px; }
   .acc p { padding: 0 24px 22px 32px; }
