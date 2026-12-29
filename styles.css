@@ -601,6 +601,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   inset: 0;
   background: rgba(0, 0, 0, 0.56);
 }
+.slide-more { display: none; } /* phones only */
 .slide-cap {
   position: absolute;
   z-index: 1;
@@ -1007,6 +1008,22 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .logos img { max-width: 100%; max-height: 48px; }
   .logos .word { font-size: 16px; }
   .slide-cap { gap: 24px; }
+  /* Hint that the media go on below: how many there are and an arrow down */
+  .slide + .slide { margin-top: 24vh; }
+  .slide-more {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    bottom: calc(74px + env(safe-area-inset-bottom)); /* clear of the two buttons */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 500;
+  }
   .slide-bg--tech { transform-origin: 50% 0; }
   .slide-bg--right { object-position: 82% 50%; }
   .slide-logo { width: 52%; }
@@ -1081,6 +1098,8 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
 
   /* Menu links arrive one after another */
   .menu.is-open .menu-nav a { animation: menu-in 0.35s var(--ease) both; animation-delay: calc(0.08s + var(--i, 0) * 0.025s); }
+  .slide-more svg { animation: more-down 2.4s ease-in-out infinite; }
+  @keyframes more-down { 50% { transform: translateY(6px); } }
   @keyframes menu-in { from { opacity: 0; transform: translateY(8px); } }
 }
 .foot-col a, .menu-col a { width: fit-content; }
