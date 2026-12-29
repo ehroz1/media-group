@@ -518,13 +518,25 @@ main,
 
 /* ---------- Trust ---------- */
 
-.names {
+.logos {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px 24px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 20px var(--m);
+}
+.logos li { display: flex; align-items: center; justify-content: center; height: 84px; }
+.logos img {
+  height: auto;
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.15);
+}
+.logos img.solid { filter: brightness(0); }
+.logos .word {
   font-family: var(--sans);
-  font-size: var(--fs-s);
-  font-weight: 450;
+  font-size: 19px;
+  font-weight: 560;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-align: center;
 }
 
 /* ---------- News (reference "Topics") ---------- */
@@ -536,32 +548,42 @@ main,
   font-size: var(--fs-m);
   font-weight: 520;
 }
-.topics li {
+.topics ol {
   display: grid;
-  grid-template-columns: 170px 210px minmax(0, 1fr);
-  column-gap: 24px;
-  padding: 22px 0;
-  border-top: 1px solid #e6e6e6;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px var(--m);
 }
-.topics li:last-child { border-bottom: 1px solid #e6e6e6; }
+.topics li { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
 .topics time,
 .topics .tag {
-  padding-top: 0.45em;
   font-family: var(--sans);
   font-size: var(--fs-xs);
   font-weight: 400;
+  line-height: 1.5;
 }
-.topics .tag { color: var(--gray); }
-.topics a.tag:hover { color: var(--ink); }
 .topics h3 {
   font-family: var(--sans);
   font-size: var(--fs-m);
   font-weight: 520;
-  line-height: 1.45;
+  line-height: 1.35;
 }
 .topics h3 a { transition: color 0.3s; }
 .topics h3 a:hover { color: var(--gray); }
-.topics p { margin-top: 8px; max-width: 40em; color: var(--gray); }
+.topics p { margin-top: 10px; font-size: var(--fs-s); line-height: 1.55; }
+
+/* Company news: photo, headline, then date and topic. The whole card is the link */
+.cards img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.cards li > div { order: 1; margin: 18px 0 12px; }
+.cards h3 a::after { content: ""; position: absolute; inset: 0; }
+.cards time { order: 2; }
+.cards .tag { order: 3; color: var(--gray); }
+
+/* Regional news: the country leads each column */
+.region li { padding-top: 16px; border-top: 1px solid var(--ink); }
+.region .tag { order: -1; font-size: var(--fs-l); font-weight: 520; line-height: 1.2; letter-spacing: -0.012em; }
+.region .tag:hover { color: var(--gray); }
+.region time { margin-top: 6px; color: var(--gray); }
+.region li > div { margin-top: 24px; }
 .topics .src {
   display: inline-block;
   margin-top: 10px;
@@ -742,9 +764,7 @@ main,
 
 @media (max-width: 1100px) {
   .notes[style*="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .names { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .topics li { grid-template-columns: 150px minmax(0, 1fr); }
-  .topics li > div { grid-column: 2; padding-top: 6px; }
+  .logos { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 32px; }
 }
 
 @media (max-width: 860px) {
@@ -784,7 +804,11 @@ main,
   .trio { margin-top: 36px; gap: 18px; }
   .plain { columns: 1; }
   .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
-  .geo, .names { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .geo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 24px; }
+  .logos li { height: 72px; }
+  .logos img { max-width: 100%; max-height: 48px; }
+  .logos .word { font-size: 16px; }
   .slide-cap { gap: 24px; }
   .slide-bg--tech { transform-origin: 50% 0; }
   .slide-bg--right { object-position: 82% 50%; }
@@ -793,9 +817,8 @@ main,
   .slide-text { width: 100%; }
   .acc summary { grid-template-columns: 32px minmax(0, 1fr) 24px; }
   .acc p { padding: 0 24px 22px 32px; }
-  .topics li { grid-template-columns: minmax(0, 1fr); }
-  .topics li > div { grid-column: 1; }
-  .topics .tag { padding-top: 2px; }
+  .topics ol { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .region li > div { margin-top: 14px; }
   .site-foot { padding-top: 40px; }
   .foot-side { padding-top: 48px; }
   .foot-cols { grid-template-columns: 1fr 1fr; }
