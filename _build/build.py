@@ -85,7 +85,7 @@ def shell(part, base, path):
 BRAND = {  # photo and white logo of every media
     'weproject': ('weproject', 'we-project_white', 'WEproject', 'bm-we'),
     'the-tech': ('the-tech', 'the-tech_white', 'The Tech', 'bm-tech'),
-    'gorod24': ('gorod24', 'gorod24_white', 'Город 24', 'bm-g24'),
+    'gorod24': ('almaty', 'gorod24_white', 'Город 24', 'bm-g24'),
     'office': ('office', 'office_white', 'OFFICE', 'bm-off'),
     'educational-bridge': ('edu-oxford', 'edubridge-logo_white', 'Educational Bridge', 'bm-edu'),
 }
@@ -134,7 +134,7 @@ class Page:
         t, d = esc(s.d['title']), esc(s.d['desc'])
         b = s.base
         desc = f'\n  <meta name="description" content="{d}">\n  <meta property="og:description" content="{d}">' if d else ''
-        ph = ' has-photo' if 'panel--page' in s.out[0] else ''
+        ph = ' has-photo' if 'panel--page' in s.out[0] or 'at-head' in s.out[0] else ''
         kind = s.path.split('/')[0]
         return f'''<!DOCTYPE html>
 <html lang="ru">
@@ -157,7 +157,7 @@ class Page:
 </head>
 <body class="inner page-{kind}{ph}">{shell(SHELL_TOP, b, s.path)}<main id="main" tabindex="-1">
 
-{glue(chr(10).join(s.out))}
+{glue(windows(s, chr(10).join(s.out)))}
 
   </main>{shell(SHELL_END_PLAIN if kind in NO_CTA else SHELL_END, b, s.path)}'''
 
@@ -260,8 +260,8 @@ def shot(name, base, sizes, W=(900, 1800), r=(16, 9), lazy=True):
     return (f'<img src="{base}img/photo/{name}-{W[-1]}.webp" srcset="' + ', '.join(f'{base}img/photo/{name}-{w}.webp {w}w' for w in W) +
             f'" sizes="{sizes}" alt="" width="{W[-1]}" height="{h}"' + (' loading="lazy" decoding="async">' if lazy else ' fetchpriority="high">'))
 
-def wide(p, name, lazy=True, attr=''):
-    p.out.append(f'<div class="wide-photo wide-photo--in"{attr}>{shot(name, p.base, "100vw", lazy=lazy)}</div>')
+def wide(p, name, lazy=True, attr='', sizes='100vw'):
+    p.out.append(f'<div class="wide-photo wide-photo--in"{attr}>{shot(name, p.base, sizes, lazy=lazy)}</div>')
 
 # «История компании»: put the paragraphs here, one string each, when the client sends them
 HISTORY = ['Скоро здесь появится история компании.']
@@ -289,15 +289,22 @@ def about(p):
     p.add(head2(txt(s.h2)) + f'<p class="lead lead--wide">{inner(s.select_one(".lede"))}</p>', txt(s.h2))
     band(p, S[6])
 
+# Telegram channels of the communities, in the order of the list on the page
+CHANNELS = [('WE Trends', 'we_trends'), ('HR Кухня', 'hr_kuhnya'), ('Карьерные каналы', 'rabotavmediawe')]
+
 def media(p):
     p.head(); S = p.m('section'); r = ''
     for b in S[0].select('.brand'):
         a = b.select_one('.more a'); slug = a['href'].strip('/').split('/')[-1]; ph, lg, nm, c = BRAND[slug]
         t = b.select('p')[0]
-        r += (f'<article class="mb"><a class="mb-photo" href="{a["href"]}" tabindex="-1" aria-hidden="true"><img src="{p.base}img/{ph}.webp" alt="" width="1400" height="788" loading="lazy" decoding="async"></a>'
+        r += (f'<article class="mb"><a class="mb-photo" href="{a["href"]}" tabindex="-1" aria-hidden="true"><img src="{p.base}img/{ph}.webp" alt="" width="1400" height="788" loading="lazy" decoding="async">'
+              f'<img class="mb-logo {c}" src="{p.base}logos/{lg}.svg" alt="" loading="lazy" decoding="async"></a>'
               f'<div class="mb-text"><p class="idx">{txt(b.select_one(".label"))}</p><h2>{txt(b.h2)}</h2><p>{inner(t)}</p><a class="arrow" href="{a["href"]}">{arrowless(txt(a))}</a></div></article>')
     p.add(r, None, 'block block--flush')
-    p.add(head2(txt(S[1].h2)) + rows(S[1].ul, 'rows--big'), txt(S[1].h2))
+    li = S[1].ul.find_all('li', recursive=False)
+    assert len(li) == len(CHANNELS) and all(txt(l).startswith(n) for l, (n, _) in zip(li, CHANNELS))
+    p.add(head2(txt(S[1].h2)) + '<ul class="rows rows--big rows--tg">' + ''.join(
+        f'<li><span>{inner(l)}</span><a href="https://t.me/{t}" target="_blank" rel="noopener noreferrer" aria-label="{n} в Telegram: @{t}">@{t}</a></li>' for l, (n, t) in zip(li, CHANNELS)) + '</ul>', txt(S[1].h2))
     band(p, S[2])
 
 def brand(p):
@@ -316,6 +323,68 @@ def brand(p):
             p.add(f'<div class="two">{r}</div>', txt(s.h2))
         elif s.select('.chips'): p.add(head2(txt(s.h2)) + links(s.ul), txt(s.h2))
         else: p.add(head2(txt(s.h2)) + notes(s.ul), txt(s.h2))
+
+PLATS = {}  # name in a text -> list of accounts, the same lists as under «Площадки» on the home page
+POP_LOGO = {'weproject': 'pl-we', 'the-tech': 'pl-tech', 'gorod24': 'pl-g24', 'office': 'pl-off', 'educational-bridge': 'pl-edu'}
+
+def plats():
+    if PLATS: return PLATS
+    home = BeautifulSoup(open(f'{ROOT}/index.html').read(), 'html.parser').select('.plats .plat')
+    media = {b[2]: [] for b in BRAND.values()}
+    for h in home:
+        name = txt(h.button); site = 'сайты' in name
+        PLATS['наших сайтах' if site else name] = [str(li) for li in h('li')]
+        for li in h('li'):
+            media[li.img['alt']].append((not site, ('Сайт' if site else name) + ' ' + txt(li.b), li.a['href'], txt(li.span)))
+    for slug, (_, lg, n, _) in BRAND.items():
+        size = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)', open(f'{ROOT}/logos/{lg}.svg').read()).groups()
+        w, h = (round(float(x)) for x in size)
+        own = (f'<li class="plat-own"><a href="./media/{slug}/"><b><img class="{POP_LOGO[slug]}" src="./logos/{lg}.svg" alt="{n}" width="{w}" height="{h}" loading="lazy" decoding="async"></b>'
+               '<span>страница медиа</span></a></li>')
+        PLATS[n] = [own] + [f'<li><a href="{u}" target="_blank" rel="noopener"><b>{a.strip()}</b><span>{t}</span></a></li>'
+                            for _, a, u, t in sorted(media[n], key=lambda x: x[0])]
+    return PLATS
+
+# Texts that speak of our own accounts. Snippet on the page -> names in it that get a window with links;
+# the third value keeps only the accounts of one media. Texts about the client's accounts stay plain
+SOCIAL = ['Instagram', 'TikTok', 'YouTube', 'Telegram', 'Facebook', 'Threads', 'LinkedIn']
+WINDOWS = {
+    'about': [('Площадки: Instagram, TikTok', SOCIAL + ['собственные сайты медиа'], None),
+              ('охвата в неделю только у Instagram', ['Instagram'], 'Город 24')],
+    'media': [('Это флагман группы', ['YouTube', 'TikTok', 'Instagram'], 'WEproject')],
+    'services': [('Размещения в WEproject', ['WEproject', 'The Tech', 'Город 24', 'OFFICE', 'Educational Bridge'], None),
+                 ('Дистрибуция в Instagram', SOCIAL + ['наших сайтах'], None),
+                 ('Email-рассылки по 20', ['WEproject', 'The Tech'], None),
+                 ('Редакционные истории, выпуски на YouTube', ['YouTube'], None),
+                 ('Истории сотрудников и карьерные пути', ['OFFICE', 'WEproject'], None)],
+    'media/weproject': [('>в TikTok<', ['TikTok'], 'WEproject'), ('>на YouTube<', ['YouTube'], 'WEproject'), ('>в Instagram<', ['Instagram'], 'WEproject'),
+                        ('Самая большая аудитория группы', ['YouTube', 'TikTok', 'Instagram'], 'WEproject'), ('>Выпуск на YouTube<', ['YouTube'], 'WEproject')],
+    'media/the-tech': [('>охват в месяц в Instagram<', ['Instagram'], 'The Tech'), ('>подписчиков в Instagram<', ['Instagram'], 'The Tech'),
+                       ('>подписчиков на YouTube<', ['YouTube'], 'The Tech'), ('>читателей в Telegram<', ['Telegram'], 'The Tech'),
+                       ('онлайн-питчинг в Telegram', ['Telegram'], 'The Tech')],
+    'media/office': [('>подписчиков в Instagram<', ['Instagram'], 'OFFICE')],
+    'media/gorod24': [('>охват в неделю в Instagram<', ['Instagram'], 'Город 24'), ('>подписчиков в Instagram и YouTube<', ['Instagram', 'YouTube'], 'Город 24')],
+}
+
+def windows(p, html):
+    """Put the windows with links into the texts listed in WINDOWS"""
+    k = 0
+    for snip, names, only in WINDOWS.get(p.path.strip('/'), []):
+        assert html.count(snip) == 1, (p.path, snip, html.count(snip))
+        at = html.index(snip); a = html.rindex('<', 0, at + 1); z = re.compile('</(p|li|span)>').search(html, at + 1).end()
+        part = html[a:z]
+        for n in names:
+            assert part.count(n) >= 1, (snip, n)
+            items = [x for x in plats()['наших сайтах' if n == 'собственные сайты медиа' else n] if not only or f'alt="{only}"' in x]
+            assert items, (n, only)
+            # A mark first: the names also stand inside the windows
+            part = part.replace(n, f'\0{k}\0', 1); STASH[k] = (n, ''.join(items).replace('"./', f'"{p.base}')); k += 1
+        part = re.sub('\0(\\d+)\0', lambda m: '<div class="plat"><button type="button" aria-expanded="false" aria-controls="w-{0}">{1}</button><div class="plat-pop" id="w-{0}"><ul>{2}</ul></div></div>'.format(m[1], *STASH[int(m[1])]), part)
+        part = re.sub(r'(<div class="plat">(?:(?!<div class="plat">).)*?</ul></div></div>[-,.])', r'<span class="nw">\1</span>', part, flags=re.S)  # no line break before the mark
+        if part.startswith('<p'): part = '<div' + part[2:-4] + '</div>'  # a paragraph can't hold a list
+        html = html[:a] + part + html[z:]
+    return html
+STASH = {}
 
 def services(p):
     p.head(); S = p.m('section'); r = ''
@@ -357,7 +426,7 @@ def country(p):
     p.add(f'<dl class="facts">{f}</dl>', None, 'block block--flush block--facts')
     k = p.path.split('/')[1]
     x = {'kazakhstan': 4, 'kyrgyzstan': 72, 'armenia': 88}.get(k)
-    wide(p, 'city-' + k, False, f' style="--x: {x}%"' if x else '')
+    wide(p, 'city-' + k, False, f' style="--x: {x}%"' if x else '', 'max(100vw, 178vh)')
     who, lic, url, src = CITY[k]
     p.out.append(f'<p class="credit">Фото: <a href="{src}" target="_blank" rel="noopener noreferrer">{who}</a>, <a href="{url}" target="_blank" rel="noopener noreferrer">{lic}</a></p>')
     a = c[1].select_one('.btn-row a')
@@ -418,11 +487,11 @@ def post(p):
         body += f'<p class="source">{inner(src)}</p>'.replace(' ↗', '')
     cov = m.select_one('.cover img')
     if cov: # 16:9 with the whole photo inside, see covers.py
-        cov = f'<figure class="cover">{img(a["cover"], p.base, cov.get("alt", ""), "(max-width: 860px) 100vw, 1040px", True, False)}</figure>'
+        cov = f'<figure class="cover">{img(a["cover"], p.base, cov.get("alt", ""), "(max-width: 860px) 95vw, 50vw", True, False)}</figure>'
     long = ' at-title--long' if len(txt(m.h1)) > 70 else ''
     lead = f'<p class="lead">{inner(lede)}</p>' if lede else ''
-    p.add(f'<div class="at-col">{p.crumbs()}<h1 class="at-title{long}">{nb(inner(m.h1))}</h1><div class="at-meta"><time datetime="{a["date"]}">{a["when"]}</time>{tags}</div>{lead}</div>'
-          f'{cov or ""}<div class="at-col at-body">{body}</div>', 'Новость', 'ph ph--post')
+    p.add(f'<div class="at-head{"" if cov else " at-head--text"}"><div>{p.crumbs()}<h1 class="at-title{long}">{nb(inner(m.h1))}</h1><div class="at-meta"><time datetime="{a["date"]}">{a["when"]}</time>{tags}</div></div>{cov or ""}</div>\n'
+          f'<div class="at-body">{lead}{body}</div>', 'Новость', 'post')
     s = S[-1]
     p.add(head2(txt(s.h2), more(s)) + cards(s.select('.feed > li'), p.base, 4), txt(s.h2))
 
@@ -465,6 +534,7 @@ def contact(p):
     for e, n in zip(f(['input', 'select', 'textarea']), names):
         e['name'] = n; e.attrs.pop('placeholder', None)
         if n == 'phone': e['required'] = ''
+    other = BeautifulSoup('<option>Другое</option>', 'html.parser').option; f.select_one('select').append(other)
     L = f.find_all('label')
     for l in L[4:6]: l['class'] = 'wide'
     f.div.unwrap() if False else None

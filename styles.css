@@ -484,7 +484,7 @@ main,
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 44px var(--m);
 }
-.fig b {
+.fig > b {
   display: block;
   font-family: var(--sans);
   font-size: var(--fs-xl);
@@ -493,8 +493,8 @@ main,
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
-.fig b sup { font-size: 0.45em; vertical-align: 0.95em; margin-left: 2px; }
-.fig span {
+.fig > b sup { font-size: 0.45em; vertical-align: 0.95em; margin-left: 2px; }
+.fig > span {
   display: block;
   margin-top: 14px;
   max-width: 17em;
@@ -510,6 +510,8 @@ main,
 /* Platforms: hover, focus or tap a name to get its accounts */
 .plats { position: relative; line-height: 1.9; }
 .plat { position: relative; display: inline; }
+.nw { white-space: nowrap; }
+.nw .plat-pop { white-space: normal; }
 .plat button {
   padding: 4px 0;
   border: 0;
@@ -533,7 +535,7 @@ main,
 }
 .plat.is-up .plat-pop { top: auto; bottom: 100%; padding: 0 0 6px; }
 .plat.is-open .plat-pop { visibility: visible; opacity: 1; transition: opacity 0.18s, visibility 0s; }
-.plat-pop ul { padding: 8px 0; border: 1px solid var(--ink); background: var(--bg); }
+.plat-pop ul { overflow-y: auto; overscroll-behavior: contain; padding: 8px 0; border: 1px solid var(--ink); background: var(--bg); }
 .plat-pop a {
   display: flex;
   justify-content: space-between;
@@ -1080,8 +1082,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .foot-top p { grid-column: 1; }
   .foot-cols { margin-top: 48px; }
   .foot-base { margin-top: 48px; }
-  .plat { position: static; }
-  .plat-pop { left: 0; right: 0; width: auto; }
+  .plat-pop { left: 0; width: calc(100vw - 2 * var(--m)); }
   .plat-pop a { padding: 8px 16px; }
   .foot-col a { line-height: 2.1; }
   .menu-close { position: fixed; top: 12px; right: 14px; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); z-index: 1; }
@@ -1239,5 +1240,5 @@ body:has(.plat.is-open) .cta { visibility: hidden; } /* never over an open accou
 
 /* Narrow Androids: long words in the figures */
 @media (max-width: 374px) {
-  .fig span { font-size: 15px; }
+  .fig > span { font-size: 15px; }
 }

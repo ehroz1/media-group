@@ -70,9 +70,15 @@
     if (!pops.length) return;
     // All writes, then all reads, then all writes: one layout pass instead of eight
     pops.forEach((pop) => { pop.style.marginLeft = ''; });
-    const limit = document.querySelector('.plats').getBoundingClientRect().right;
-    const over = pops.map((pop) => pop.getBoundingClientRect().right - limit);
-    pops.forEach((pop, i) => { if (over[i] > 1) pop.style.marginLeft = `${-Math.ceil(over[i])}px`; });
+    const shift = pops.map((pop) => {
+      const col = pop.closest('section');
+      const box = col.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(col).paddingRight);
+      const r = pop.getBoundingClientRect();
+      const over = r.right - (box.right - pad);
+      return Math.max(0, over > 1 ? Math.ceil(over) : 0) || Math.min(0, r.left - 16);
+    });
+    pops.forEach((pop, i) => { if (shift[i]) pop.style.marginLeft = `${-shift[i]}px`; });
   };
   window.addEventListener('resize', placePlats);
   if (document.fonts) document.fonts.ready.then(placePlats);
@@ -85,7 +91,11 @@
         const pop = el.querySelector('.plat-pop');
         const box = el.querySelector('button').getBoundingClientRect();
         const below = window.innerHeight - box.bottom;
-        el.classList.toggle('is-up', pop.offsetHeight > below && box.top > below);
+        const list = pop.querySelector('ul');
+        list.style.maxHeight = '';
+        const up = pop.offsetHeight > below && box.top > below;
+        el.classList.toggle('is-up', up);
+        list.style.maxHeight = `${Math.max(140, (up ? box.top : below) - 14)}px`; // a long list scrolls inside
       }
       el.classList.toggle('is-open', on);
       el.querySelector('button').setAttribute('aria-expanded', String(on));
