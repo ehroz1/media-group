@@ -1002,3 +1002,7 @@ main,
 @media (prefers-reduced-motion: reduce) {
   .slide-logo, .acc h3, .logos li, .arrow::after, .menu-close, .burger span { transform: none !important; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar.is-fixed { transition: none !important; }
+}
