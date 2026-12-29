@@ -669,28 +669,17 @@
     });
   }
 
-  /* ---------- 404: the zero looks around for the page, the headline changes on a press ---------- */
+  /* ---------- 404: every press tells where else the page may be ---------- */
   const lost = document.querySelector('.lost');
   if (lost) {
-    const eye = lost.querySelector('.lost-eye');
-    const joke = lost.querySelector('.lost-joke');
     const more = lost.querySelector('.lost-more');
-    const jokes = JSON.parse(lost.dataset.jokes);
-    const look = (x, y) => {
-      const r = eye.getBoundingClientRect();
-      const dx = x - r.left - r.width / 2;
-      const dy = y - r.top - r.height / 2;
-      const d = Math.max(Math.hypot(dx, dy), r.width / 2) || 1;
-      eye.style.setProperty('--x', (dx / d).toFixed(3));
-      eye.style.setProperty('--y', (dy / d).toFixed(3));
-    };
-    window.addEventListener('pointermove', (e) => look(e.clientX, e.clientY), { passive: true });
-    window.addEventListener('pointerdown', (e) => look(e.clientX, e.clientY), { passive: true });
+    const sets = [lost.querySelectorAll('.lost-joke'), lost.querySelectorAll('.lost-pic')];
     let n = 0;
     more.hidden = false;
     more.addEventListener('click', () => {
-      n = (n + 1) % jokes.length;
-      joke.textContent = jokes[n];
+      n = (n + 1) % sets[0].length;
+      sets.forEach((set) => set.forEach((e, k) => e.classList.toggle('is-on', k === n)));
+      sets[1].forEach((e, k) => e.classList.toggle('is-hop', k === n));
     });
   }
 })();

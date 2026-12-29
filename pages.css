@@ -197,19 +197,21 @@
 
 /* ---------- 404 ---------- */
 
-.lost { display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 4vh, 44px); min-height: 100vh; min-height: 100svh; padding: 104px var(--m) 40px; }
-.lost-num { --s: min(27vw, 46vh); display: flex; align-items: center; gap: 0.03em; margin: 0 0 0 -0.04em; font-family: var(--sans); font-size: var(--s); font-weight: 520; line-height: 0.74; letter-spacing: -0.04em; }
-/* The zero looks for the page: it follows the pointer */
-.lost-eye { position: relative; flex: none; width: 0.74em; height: 0.74em; margin: 0 0.05em; border: 0.09em solid currentColor; border-radius: 50%; }
-.lost-eye b { position: absolute; top: 50%; left: 50%; width: 0.24em; height: 0.24em; margin: -0.12em; border-radius: 50%; background: currentColor; transform: translate(calc(var(--x, 0.6) * 0.13em), calc(var(--y, 0.5) * 0.13em)); }
-.lost-text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 10px var(--m); padding-top: 20px; border-top: 1px solid var(--ink); font-family: var(--sans); }
-.lost h1 { grid-row: 1 / 4; font-size: var(--fs-m); font-weight: 520; line-height: 1.3; }
-.lost-joke { min-height: 2.3em; font-size: var(--fs-l); font-weight: 520; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
-.lost-more { width: fit-content; padding: 9px 18px 10px; border: 1px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); font: 500 16px/1.2 var(--sans); cursor: pointer; }
+.lost { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 24px var(--m); min-height: 100vh; min-height: 100svh; padding: 104px var(--m) 40px; font-family: var(--sans); }
+.lost h1 { font-size: var(--fs-m); font-weight: 520; line-height: 1.3; color: var(--gray); }
+.lost-jokes, .lost-pics { display: grid; }
+.lost-jokes { margin: 16px 0 28px; }
+.lost-joke, .lost-pic { grid-area: 1 / 1; visibility: hidden; }
+.lost .is-on { visibility: visible; }
+.lost-joke { font-size: var(--fs-h); font-weight: 520; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+.lost-pic { justify-self: center; width: 100%; height: min(62vh, 560px); }
+.lost-more { padding: 12px 20px 13px; border: 1px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); font: 500 16px/1.2 var(--sans); cursor: pointer; }
 .lost-more:active { background: var(--ink); color: var(--bg); }
-.lost-reach { color: var(--gray); font-size: var(--fs-xs); }
-.lost .arrows { margin-top: 0; }
-@media (prefers-reduced-motion: no-preference) { .lost-eye b { transition: transform 0.18s ease-out; } }
+.lost-reach { margin-top: 14px; color: var(--gray); font-size: var(--fs-xs); }
+@media (prefers-reduced-motion: no-preference) {
+  .lost-pic.is-hop { animation: lost-hop 0.35s ease-out; }
+  @keyframes lost-hop { 40% { transform: translateY(-10px); } }
+}
 
 /* ---------- News ---------- */
 
@@ -490,12 +492,14 @@
   .press a { grid-template-columns: minmax(0, 1fr) auto; padding: 20px 0; }
   .press span { grid-area: 2 / 1 / 3 / 3; }
   .press time { min-width: 0; }
-  .lost { padding: 128px var(--m) 32px; }
-  .lost-num { --s: min(41vw, 30vh); }
-  .lost-text { grid-template-columns: minmax(0, 1fr); }
-  .lost h1 { grid-row: auto; }
-  .lost-joke { min-height: 3.45em; }
-  .lost-more { padding: 12px 20px 13px; }
+  .lost { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 16px; padding: 112px var(--m) 28px; }
+  .lost-pics { order: -1; }
+  .lost-pic { height: 31vh; height: 31svh; }
+  .lost-jokes { margin: 6px 0 18px; }
+  .lost-joke { font-size: 27px; line-height: 1.12; }
+  .lost-reach { margin-top: 10px; }
+  .lost .arrows { margin-top: 18px; gap: 8px 24px; }
+  .lost .arrow { font-size: 17px; }
   .pager { grid-template-columns: 1fr 1fr; }
   .pager a:not([class]) { grid-column: 1 / -1; grid-row: 2; text-align: center; padding: 8px; }
   .more { width: 100%; }

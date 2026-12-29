@@ -626,20 +626,33 @@ print(len(PAGES), 'pages', len(FIND), 'in search')
 SITE_ROOT = '/media-group/'
 PAGES['404'] = dict(title='404 · WE Media Group', desc='', path='/404', main='<main></main>')
 pg = Page('404'); pg.base = SITE_ROOT
-JOKES = ['Срочно: страница исчезла. Редакция уже ищет виновных',
-         'Источник, близкий к странице, отказался от комментариев',
-         'Страница вышла на рынок Антарктиды. Медиаплан не согласован',
-         'Страница ушла за кофе. Дедлайн был вчера',
-         'Эксперты: страницы здесь не было. Эксперты ошиблись 404 раза',
-         'Страница ушла в отпуск. HR узнал об этом от вас',
-         'Эксклюзив: по этому адресу ничего нет. Мы узнали первыми']
-pg.out.append(f'''<section class="lost" id="s1" data-label="404" data-jokes="{esc(json.dumps(JOKES, ensure_ascii=False))}">
-<p class="lost-num" aria-hidden="true"><span>4</span><i class="lost-eye"><b></b></i><span>4</span></p>
+K = 'fill="#1a1a1a" stroke="none"'
+W = 'fill="#fcfcfc"'
+# The page itself, away on business: a headline, what it holds or wears, and the arm that holds it
+JOKES = [
+ ('Страница ушла за кофе. Дедлайн был вчера',
+  f'<path d="M186 140c14 4 24 0 30-10"/><path {W} d="M208 96h38l-4 40h-30z"/><path {K} d="M209.500 108h35l-1.500 16h-32z"/><path d="M204 96h46M218 84c-5-6 5-9 0-16M234 84c-5-6 5-9 0-16"/>'),
+ ('Страница в отпуске. HR&nbsp;узнал об этом от вас',
+  f'<path d="M186 140c14 6 22 18 24 38"/><rect {W} x="190" y="188" width="52" height="42" rx="5"/><path d="M204 188v-10h22v10M203 188v42M229 188v42"/><path {K} d="M98 87h30v7a13 13 0 0 1-26 2zM136 87h30l-4 9a13 13 0 0 1-26-2z"/><path d="M94 87h76"/>'),
+ ('Страница вышла на рынок Антарктиды. Медиаплан не согласован',
+  f'<path d="M186 140c10 4 18 12 22 24"/><path {W} d="M202 229c-8-20-6-62 16-62s24 42 16 62z"/><path {K} d="M203 184c2-22 28-22 30 0-7-6-10-4-15 1-5-5-8-7-15-1z"/><path d="M200 190c-6 8-8 16-6 24M236 190c6 8 8 16 6 24M208 230h8M222 230h8"/><circle {K} cx="212" cy="191" r="2"/><circle {K} cx="224" cy="191" r="2"/><path {K} d="M214 196h8l-4 6z"/><path {W} d="M84 50c2-32 92-32 94 0z"/><path {K} d="M80 48h102v14H80z"/><circle {W} cx="131" cy="19" r="9"/>'),
+ ('Источник, близкий к странице, отказался от комментариев',
+  f'<path d="M186 140c10 4 18 2 24-6"/><path {W} d="M204 146l12-36 12 4-12 36z"/><circle {K} cx="225" cy="100" r="14"/><path d="M118 107h22" stroke-width="5"/>'),
+]
+def who(k, prop):
+    smile = '' if k == 3 else '<path d="M116 103c5 9 25 9 30 0"/>'
+    eyes = '' if k == 1 else f'<circle {K} cx="113" cy="88" r="4"/><circle {K} cx="149" cy="88" r="4"/>'
+    return (f'<svg class="lost-pic{" is-on" if not k else ""}" viewBox="20 0 240 256" fill="none" stroke="#1a1a1a" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            f'<path d="M110 194v40h-14M152 194v40h14M76 140c-14 0-24-10-28-26M48 114l-8-6M48 114l-2-11M48 114l7-9"/>'
+            f'<path {W} d="M76 44h84l26 26v124H76z"/><path d="M160 44v26h26"/>{eyes}{smile}'
+            f'<text x="131" y="164" text-anchor="middle" font-family="Inter Tight, Arial, sans-serif" font-size="38" font-weight="600" letter-spacing="-1" {K}>404</text>{prop}</svg>')
+pg.out.append(f'''<section class="lost" id="s1" data-label="404">
 <div class="lost-text"><h1>Страница не найдена</h1>
-<p class="lost-joke" aria-live="polite">{JOKES[0]}</p>
-<button class="lost-more" type="button" hidden>Другая версия событий</button>
-<p class="lost-reach">Охват этой страницы: 1 человек. Это вы.</p></div>
-<div class="arrows"><a class="arrow" href="{SITE_ROOT}">На главную</a><a class="arrow" href="{SITE_ROOT}news/">Настоящие новости</a></div>
+<div class="lost-jokes" aria-live="polite">{"".join(f'<p class="lost-joke{" is-on" if not k else ""}">{nb(t)}</p>' for k, (t, _) in enumerate(JOKES))}</div>
+<button class="lost-more" type="button" hidden>Где ещё страница?</button>
+<p class="lost-reach">Охват этой страницы: 1 человек. Это вы.</p>
+<div class="arrows"><a class="arrow" href="{SITE_ROOT}">На главную</a><a class="arrow" href="{SITE_ROOT}news/">Настоящие новости</a></div></div>
+<div class="lost-pics">{"".join(who(k, d) for k, (_, d) in enumerate(JOKES))}</div>
 </section>''')
 out = pg.html().replace(f'href="{SITE_ROOT}404/" hreflang="ru"', f'href="{SITE_ROOT}" hreflang="ru"').replace('wemedia.group/en/404', 'wemedia.group/en')
 out = re.sub(r'\n  <meta property="og:url"[^>]*>', '\n  <meta name="robots" content="noindex">', out)
