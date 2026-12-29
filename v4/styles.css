@@ -1073,3 +1073,48 @@ main,
 @media (prefers-reduced-motion: reduce) {
   .topbar.is-fixed { transition: none !important; }
 }
+
+/* ---------- Main actions, always at hand ---------- */
+
+.cta {
+  position: fixed;
+  z-index: 22;
+  right: var(--rail);
+  bottom: 0;
+  display: flex;
+  border: solid var(--ink);
+  border-width: 1px 0 0 1px;
+  background: var(--bg);
+  transform: translateY(100%);
+  visibility: hidden;
+  transition: transform 0.3s var(--ease), visibility 0s 0.3s;
+}
+.cta.is-on { transform: none; visibility: visible; transition: transform 0.3s var(--ease), visibility 0s; }
+body:has(.plat.is-open) .cta { visibility: hidden; } /* never over an open account list */
+.cta a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 0 24px;
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 520;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+.cta a::after { content: "\2192"; margin-left: 0.4em; font-weight: 360; }
+.cta-main { background: var(--ink); color: var(--bg); }
+.site-foot { margin-bottom: 53px; } /* the page can scroll clear of the buttons */
+@media (hover: hover) {
+  .cta a:hover { background: var(--ink); color: var(--bg); }
+  .cta a.cta-main:hover { background: #444; }
+}
+@media (max-width: 860px) {
+  .cta { left: 0; right: 0; border-left-width: 0; padding-bottom: env(safe-area-inset-bottom); }
+  .cta a { flex: 1 1 50%; padding: 0 6px; font-size: 15px; }
+  .cta a::after { content: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta, .cta.is-on { transition: none; }
+}

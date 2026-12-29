@@ -156,11 +156,17 @@
     lastY = y;
   };
 
+  /* ---------- Main actions: shown once the originals are above the screen ---------- */
+  const cta = document.getElementById('cta');
+  const heroActions = document.getElementById('hero-actions');
+  const updateCta = () => cta.classList.toggle('is-on', heroActions.getBoundingClientRect().bottom < 0);
+
   let ticking = false;
 
   const update = () => {
     ticking = false;
     updateTopbar();
+    updateCta();
     const vh = window.innerHeight;
     const max = Math.max(1, root.scrollHeight - vh);
     const progress = Math.min(1, Math.max(0, window.scrollY / max));
