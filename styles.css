@@ -981,13 +981,14 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
     top: 62px;
     left: 0;
     right: 0;
-    padding: 0 8px;
+    padding: 0 calc(20px - var(--g));
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
   .topnav::-webkit-scrollbar { display: none; }
-  .topnav a { flex: none; padding: 9px 12px 10px; font-size: 16px; }
+  .topnav { --g: clamp(10px, 14.3vw - 41.5px, 20px); }
+  .topnav a { flex: none; padding: 9px var(--g) 10px; font-size: 16px; } /* the edge cuts a word on any phone: the row scrolls */
   .topbar.is-fixed .topnav {
     top: 9px;
     left: 106px;
