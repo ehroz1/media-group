@@ -218,7 +218,14 @@ ul, ol { list-style: none; }
   font-weight: 400;
   line-height: 1.25;
   white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
+.thumb::before { content: ""; position: absolute; inset: -10px -6px; } /* easier to grab */
+.thumb.is-drag { background: var(--ink); color: var(--bg); }
+.is-dragging, .is-dragging * { cursor: grabbing !important; }
 
 /* ---------- Main canvas (everything left of the rail) ---------- */
 

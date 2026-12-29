@@ -114,6 +114,7 @@
   /* ---------- Timeline thumb + media slides ---------- */
   const thumb = document.getElementById('thumb');
   const timeline = thumb.parentElement;
+  const thumbHead = 73; // dotted start of the line, the pill never enters it
   const sections = Array.from(document.querySelectorAll('[data-label]'));
   const slides = Array.from(document.querySelectorAll('.slide'));
 
@@ -176,9 +177,8 @@
     const progress = Math.min(1, Math.max(0, window.scrollY / max));
 
     // Pill travels down the solid part of the line (starts after the dotted head)
-    const head = 73;
-    const track = Math.max(0, timeline.clientHeight - head);
-    thumb.style.top = `${head + progress * track}px`;
+    const track = Math.max(0, timeline.clientHeight - thumbHead);
+    thumb.style.top = `${thumbHead + progress * track}px`;
 
     // Active section = last one whose top passed 40% of the viewport
     let active = sections[0];
@@ -227,7 +227,37 @@
   }
 
   // Thumb: jump to the start of the current section
+  // Drag the pill to scroll the page, like a scrollbar. A plain click still goes to the section
+  let drag = null;
+  let dragged = false;
+  thumb.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    dragged = false;
+    drag = { startY: e.clientY, grab: e.clientY - timeline.getBoundingClientRect().top - parseFloat(thumb.style.top) };
+    thumb.setPointerCapture(e.pointerId);
+  });
+  thumb.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (!dragged && Math.abs(e.clientY - drag.startY) < 4) return;
+    dragged = true;
+    thumb.classList.add('is-drag');
+    document.documentElement.classList.add('is-dragging');
+    const track = Math.max(1, timeline.clientHeight - thumbHead);
+    const pos = (e.clientY - drag.grab - timeline.getBoundingClientRect().top - thumbHead) / track;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo({ top: Math.min(1, Math.max(0, pos)) * max, behavior: 'instant' });
+  });
+  const endDrag = () => {
+    drag = null;
+    thumb.classList.remove('is-drag');
+    document.documentElement.classList.remove('is-dragging');
+  };
+  thumb.addEventListener('pointerup', endDrag);
+  thumb.addEventListener('pointercancel', endDrag);
+  thumb.addEventListener('lostpointercapture', endDrag);
+
   thumb.addEventListener('click', (e) => {
+    if (dragged) { e.preventDefault(); dragged = false; return; }
     e.preventDefault();
     const id = thumb.getAttribute('href').slice(1);
     document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
