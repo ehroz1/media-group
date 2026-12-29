@@ -224,7 +224,7 @@ LOGO = re.search(r'<svg class="logo-svg".*?</svg>', INDEX, re.S).group(0)
 
 def card(li, base, tag='h3'):
     a = art(slug_of(li.h3.a))
-    ph = f'<span class="shot">{img(a["cover"], base, "", "(max-width: 860px) 100vw, 29vw", True)}</span>' if a['cover'] else tile(a, base)
+    ph = f'<span class="shot">{img(a["cover"], base, "", "(max-width: 860px) 95vw, 29vw", True)}</span>' if a['cover'] else tile(a, base)
     ft = txt(li.select_one('.fmeta')); p = li.select_one('div > p')
     return (f'<li>{ph}<time datetime="{a["date"]}">{txt(li.time)}</time>' + (f'<span class="tag">{ft}</span>' if ft else '') +
             f'<div><{tag}><a href="{li.h3.a["href"]}">{inner(li.h3.a)}</a></{tag}>' + (f'<p>{inner(p)}</p>' if p else '') + '</div></li>')

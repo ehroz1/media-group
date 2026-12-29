@@ -1055,9 +1055,6 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .slide-text { width: 100%; }
   .acc p { padding: 0 24px 22px 0; }
   .topics ol { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  /* News covers run edge to edge */
-  .shot { width: calc(100% + 2 * var(--m)); margin: 0 calc(-1 * var(--m)); }
-  .topics.cards ol { gap: 52px; }
   .region li > div { margin-top: 14px; }
   .site-foot { padding-top: 64px; }
   .foot-top, .foot-cols { grid-template-columns: minmax(0, 1fr); }
