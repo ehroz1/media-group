@@ -379,14 +379,24 @@ main,
 
 /* ---------- Our media: sticky slides, the only motion on the page ---------- */
 
-.media-head { padding-bottom: 0; }
+/* The heading stays pinned while the slides change underneath it */
+.media { --mh: calc(var(--fs-h) * 1.1 + 48px); }
+.media-head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  height: var(--mh);
+  padding-bottom: 0;
+  background: var(--bg);
+}
+.media-head .head { margin-bottom: 0; }
 .slides { position: relative; background: #111; }
 .slide {
   position: sticky;
-  top: 0;
+  top: var(--mh);
   display: block;
-  height: 100vh;
-  height: 100svh;
+  height: calc(100vh - var(--mh));
+  height: calc(100svh - var(--mh));
   overflow: hidden;
   background: #111;
   color: #fff;
@@ -409,7 +419,7 @@ main,
 }
 /* Reframe photos so that faces stay clear of the centred text */
 .slide-bg--we { transform: scale(1.3); transform-origin: 50% 100%; }
-.slide-bg--edu { transform: scale(1.28); transform-origin: 50% 100%; }
+.slide-bg--edu { transform: scale(1.2); transform-origin: 50% 78%; }
 .slide-bg--tech { transform: scale(1.35); transform-origin: 0 0; }
 .slide-in::after {
   content: "";
@@ -431,7 +441,7 @@ main,
 }
 .slide-logo { flex: none; width: 38%; height: auto; }
 .lg-g24 { width: 15%; }
-.lg-we { width: 15%; }
+.lg-we { width: min(21%, 27vh); }
 .slide-text { max-width: 30em; }
 .slide-text h3 {
   font-family: var(--sans);
@@ -791,8 +801,12 @@ main,
   .burger span:nth-child(3) { top: 28px; }
   .block { padding: 88px var(--m); }
   .block--tight { padding-top: 0; }
-  .media-head { padding-bottom: 0; }
   .head { margin-bottom: 28px; padding-top: 16px; }
+  /* Stacked, so the note stays clear of the fixed menu button */
+  .media { --mh: calc(var(--fs-h) * 1.1 + 62px); }
+  .media-head { padding-bottom: 0; }
+  .media-head .head { flex-direction: column; gap: 0; }
+  .media-head .head-note { font-size: 16px; line-height: 1.6; }
   .panel-cap, .panel-top { padding: 28px var(--m); }
   .panel-top { padding-top: 76px; }
   .duo, .trio, .foot-grid, .menu-body { grid-template-columns: minmax(0, 1fr); }
@@ -814,7 +828,8 @@ main,
   .slide-bg--tech { transform-origin: 50% 0; }
   .slide-bg--right { object-position: 82% 50%; }
   .slide-logo { width: 68%; }
-  .slide-logo.lg-g24, .slide-logo.lg-we { width: 34%; }
+  .slide-logo.lg-g24 { width: 34%; }
+  .slide-logo.lg-we { width: 46%; }
   .slide-text { width: 100%; }
   .acc summary { grid-template-columns: 32px minmax(0, 1fr) 24px; }
   .acc p { padding: 0 24px 22px 32px; }

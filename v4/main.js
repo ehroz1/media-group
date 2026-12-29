@@ -62,7 +62,8 @@
     slides.forEach((slide, i) => {
       const next = slides[i + 1];
       if (!next) return;
-      const cover = Math.min(1, Math.max(0, 1 - next.getBoundingClientRect().top / vh));
+      const h = slide.offsetHeight; // the rest of the screen is the pinned heading
+      const cover = Math.min(1, Math.max(0, (vh - next.getBoundingClientRect().top) / h));
       slide.firstElementChild.style.setProperty('--s', (1 - 0.08 * cover).toFixed(4));
     });
   };
