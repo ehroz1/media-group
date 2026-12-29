@@ -67,6 +67,22 @@
   const sections = Array.from(document.querySelectorAll('[data-label]'));
   const slides = Array.from(document.querySelectorAll('.slide'));
 
+  const mediaHead = document.querySelector('.media-head');
+  const headText = mediaHead.querySelectorAll('.h, .head-note');
+  let headTravel = 1; // how far the heading scrolls before it is a bar
+
+  // Distance from each text's own place to the middle of the bar
+  const measure = () => {
+    const mh = mediaHead.offsetHeight;
+    const bar = mh + parseFloat(getComputedStyle(mediaHead).top);
+    headTravel = Math.max(1, mh - bar);
+    headText.forEach((el) => {
+      let y = el.offsetHeight / 2;
+      for (let n = el; n && n !== mediaHead; n = n.offsetParent) y += n.offsetTop;
+      el.style.setProperty('--dy', `${mh - bar / 2 - y}px`);
+    });
+  };
+
   let ticking = false;
 
   const update = () => {
@@ -95,6 +111,10 @@
     }
     thumb.setAttribute('href', `#${active.id}`);
 
+    // Heading of the media section: full size to slim bar
+    const p = Math.min(1, Math.max(0, -mediaHead.getBoundingClientRect().top / headTravel));
+    mediaHead.style.setProperty('--p', p.toFixed(3));
+
     if (reduce) return;
 
     // A stuck slide steps back slightly while the next one slides over it
@@ -115,10 +135,11 @@
   };
 
   window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule, { passive: true });
+  window.addEventListener('resize', () => { measure(); schedule(); }, { passive: true });
+  measure();
   update();
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => { thumb.textContent = ''; update(); });
+    document.fonts.ready.then(() => { thumb.textContent = ''; measure(); update(); });
   }
 
   // Thumb: jump to the start of the current section

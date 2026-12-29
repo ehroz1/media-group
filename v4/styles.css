@@ -403,24 +403,31 @@ main,
 
 /* ---------- Our media: sticky slides, the only motion on the page ---------- */
 
-/* The heading stays pinned while the slides change underneath it */
-.media { --mh: calc(var(--fs-h) * 1.1 + 48px); }
+/* The heading arrives full size, then pins as a slim bar while the slides change.
+   Only its bottom --bar stays on screen; main.js shrinks the text into it (--p: 0 to 1) */
+.media { --bar: 52px; --mh: calc(var(--fs-h) * 1.1 + 48px); }
 .media-head {
   position: sticky;
   z-index: 2;
-  top: 0;
+  top: calc(var(--bar) - var(--mh));
   height: var(--mh);
   padding-bottom: 0;
   background: var(--bg);
 }
 .media-head .head { margin-bottom: 0; }
+.media-head .h,
+.media-head .head-note {
+  transform: translateY(calc(var(--dy, 0px) * var(--p, 0))) scale(calc(1 - (1 - var(--to)) * var(--p, 0)));
+}
+.media-head .h { --to: calc(20 / 64); transform-origin: 0 50%; }
+.media-head .head-note { --to: 0.7; transform-origin: 100% 50%; }
 .slides { position: relative; background: #111; }
 .slide {
   position: sticky;
-  top: var(--mh);
+  top: var(--bar);
   display: block;
-  height: calc(100vh - var(--mh));
-  height: calc(100svh - var(--mh));
+  height: calc(100vh - var(--bar));
+  height: calc(100svh - var(--bar));
   overflow: hidden;
   background: #111;
   color: #fff;
@@ -567,6 +574,8 @@ main,
   object-fit: contain;
   filter: grayscale(1) contrast(1.15);
 }
+/* mono: one-colour logos, black at rest, brand colour on hover. solid: always black */
+.logos img.mono,
 .logos img.solid { filter: brightness(0); }
 .logos .word {
   font-family: var(--sans);
@@ -610,7 +619,7 @@ main,
 .topics p { margin-top: 10px; font-size: var(--fs-s); line-height: 1.55; }
 
 /* Company news: photo, headline, then date and topic. The whole card is the link */
-.shot { display: block; width: 100%; overflow: hidden; }
+.shot { display: block; width: 100%; }
 .cards img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 .cards li > div { order: 1; margin: 18px 0 12px; }
 .cards h3 a::after { content: ""; position: absolute; inset: 0; }
@@ -832,10 +841,11 @@ main,
   .block--tight { padding-top: 0; }
   .head { margin-bottom: 28px; padding-top: 16px; }
   /* Stacked, so the note stays clear of the fixed menu button */
-  .media { --mh: calc(var(--fs-h) * 1.1 + 62px); }
+  .media { --bar: 56px; --mh: calc(var(--fs-h) * 1.1 + 62px); }
+  .media-head .h { --to: 0.6; }
   .media-head { padding-bottom: 0; }
   .media-head .head { flex-direction: column; gap: 0; }
-  .media-head .head-note { font-size: 16px; line-height: 1.6; }
+  .media-head .head-note { font-size: 16px; line-height: 1.6; opacity: calc(1 - 2 * var(--p, 0)); }
   .panel-cap, .panel-top { padding: 28px var(--m); }
   .panel-top { padding-top: 76px; }
   .duo, .trio, .foot-grid, .menu-body { grid-template-columns: minmax(0, 1fr); }
@@ -893,8 +903,7 @@ main,
   .menu-close,
   .slide-logo { transition: transform 0.35s var(--ease), color 0.25s; }
   .acc summary::after { transition: background-size 0.3s var(--ease); }
-  .shot img { transition: transform 0.7s var(--ease); }
-  .logos img { transition: filter 0.3s, transform 0.35s var(--ease); }
+  .logos li, .logos img { transition: opacity 0.3s, filter 0.3s, transform 0.35s var(--ease); }
 
   /* Underline that draws from the left */
   .geo a,
@@ -942,9 +951,10 @@ main,
   .cards li:hover h3 a,
   .region h3 a:hover,
   .region .tag:hover { background-size: 100% 1px; }
-  .cards li:hover .shot img { transform: scale(1.03); }
-  .logos li:hover img { filter: none; transform: scale(1.05); }
-  .logos li:hover img.solid { filter: brightness(0); }
+  /* Dimmed at rest, so black brands answer to the pointer as clearly as coloured ones */
+  .logos li { opacity: 0.62; }
+  .logos li:hover { opacity: 1; transform: scale(1.05); }
+  .logos li:hover img:not(.solid) { filter: none; }
   .slide:hover .slide-logo { transform: scale(1.03); }
   .acc summary:hover h3 { transform: translateX(6px); }
   .burger:hover span:nth-child(2) { transform: scaleX(0.6); }
@@ -957,5 +967,5 @@ main,
 .topnav a:active, .arrow:active, .geo a:active, .biglist a:active, .cards li:active, .region h3 a:active, .burger:active { opacity: 0.55; }
 
 @media (prefers-reduced-motion: reduce) {
-  .slide-logo, .acc h3, .logos img, .shot img, .arrow::after, .menu-close, .burger span { transform: none !important; }
+  .slide-logo, .acc h3, .logos li, .arrow::after, .menu-close, .burger span { transform: none !important; }
 }
