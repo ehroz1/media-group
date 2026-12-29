@@ -354,7 +354,7 @@
 .at-head .cover { view-transition-name: cover; }
 
 /* Colour of every media: the rule, the title and the buttons take it on hover */
-.by-weproject { --brand: #c8500f; }          /* our choice: the brand is black and white */
+.by-weproject { --brand: var(--ink); }       /* the brand is black and white */
 .by-the-tech { --brand: #783de1; }           /* the-tech.media */
 .by-gorod24 { --brand: #a3282e; }            /* the Tbilisi launch poster */
 .by-office { --brand: #0f7a45; }             /* the green light of their photo */
@@ -383,7 +383,7 @@
   .step-back:hover { background: var(--ink); color: var(--bg); }
   .mb:hover::before { transform: none; }
   .mb:hover .arrow { color: var(--brand); }
-  [class*=" by-"] .btns .arrow:hover { border-color: var(--brand); background: var(--brand); color: #fff; }
+  .page-media .arrows--col .arrow:hover { color: var(--brand); }
   .page-media .rows--links a:hover { color: var(--brand, var(--gray)); }
   .rows--tg a:hover { color: var(--gray); }
   .mb-photo:hover::after { background: rgba(0, 0, 0, 0.36); }
