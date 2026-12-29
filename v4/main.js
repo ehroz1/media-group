@@ -61,6 +61,43 @@
     });
   }
 
+  /* ---------- Platforms: list of accounts under each name ---------- */
+  const plats = Array.from(document.querySelectorAll('.plat'));
+  let platTimer = 0;
+  const openPlat = (target) => {
+    clearTimeout(platTimer);
+    plats.forEach((el) => {
+      const on = el === target;
+      if (on && !el.classList.contains('is-open')) {
+        // Open upwards when there is no room below
+        const pop = el.querySelector('.plat-pop');
+        const box = el.querySelector('button').getBoundingClientRect();
+        const below = window.innerHeight - box.bottom;
+        el.classList.toggle('is-up', pop.offsetHeight > below && box.top > below);
+      }
+      el.classList.toggle('is-open', on);
+      el.querySelector('button').setAttribute('aria-expanded', String(on));
+    });
+  };
+  plats.forEach((el) => {
+    const isMouse = (e) => e.pointerType === 'mouse';
+    el.addEventListener('pointerenter', (e) => { if (isMouse(e)) openPlat(el); });
+    el.addEventListener('pointerleave', (e) => { if (isMouse(e)) platTimer = setTimeout(openPlat, 180, null); });
+    el.querySelector('button').addEventListener('click', (e) => {
+      // With a mouse the list is already open from hovering; touch and keyboard toggle it
+      const hovering = e.detail > 0 && window.matchMedia('(hover: hover)').matches;
+      openPlat(!hovering && el.classList.contains('is-open') ? null : el);
+    });
+    el.addEventListener('focusout', (e) => {
+      if (e.relatedTarget && !el.contains(e.relatedTarget) && el.classList.contains('is-open')) openPlat(null);
+    });
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.plat')) openPlat(null); });
+  document.addEventListener('keydown', (e) => {
+    const open = e.key === 'Escape' && plats.find((el) => el.classList.contains('is-open'));
+    if (open) { if (open.contains(document.activeElement)) open.querySelector('button').focus(); openPlat(null); }
+  });
+
   /* ---------- Timeline thumb + media slides ---------- */
   const thumb = document.getElementById('thumb');
   const timeline = thumb.parentElement;

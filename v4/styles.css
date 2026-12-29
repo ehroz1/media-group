@@ -431,6 +431,49 @@ main,
   color: var(--gray);
 }
 
+/* Platforms: hover, focus or tap a name to get its accounts */
+.plats { position: relative; line-height: 1.9; }
+.plat { position: relative; display: inline; }
+.plat button {
+  padding: 4px 0;
+  border: 0;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 4px) / 100% 1px no-repeat;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.plat.is-open button { color: var(--ink); }
+.plat-pop {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: -16px;
+  width: 330px;
+  padding-top: 6px; /* bridges the gap, so the pointer can travel to the list */
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.18s, visibility 0s 0.18s;
+}
+.plat.is-up .plat-pop { top: auto; bottom: 100%; padding: 0 0 6px; }
+.plat.is-open .plat-pop { visibility: visible; opacity: 1; transition: opacity 0.18s, visibility 0s; }
+.plat-pop ul { padding: 8px 0; border: 1px solid var(--ink); background: var(--bg); }
+.plat-pop a {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 16px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+}
+.plat-pop b { font-weight: 520; white-space: nowrap; }
+.plat-pop span { color: var(--gray); }
+.plat-pop a:hover,
+.plat-pop a:focus-visible { background: var(--ink); color: var(--bg); }
+.plat-pop a:hover span,
+.plat-pop a:focus-visible span { color: inherit; }
+
 /* ---------- Our media: sticky slides, the only motion on the page ---------- */
 
 /* The heading arrives full size, then pins as a slim bar while the slides change.
@@ -908,6 +951,9 @@ main,
   .region li > div { margin-top: 14px; }
   .site-foot { padding-top: 40px; }
   .foot-side { padding-top: 48px; }
+  .plat { position: static; }
+  .plat-pop { left: 0; right: 0; width: auto; }
+  .plat-pop a { padding: 11px 16px; }
   .foot-cols { grid-template-columns: 1fr 1fr; }
   .foot-cols a, .foot-geo { line-height: 2.1; }
   .menu-side a { font-size: 16px; line-height: 2.1; }
