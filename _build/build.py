@@ -255,12 +255,13 @@ def card(li, base, tag='h3'):
 def cards(lis, base, cols=3, tag='h3', id=''):
     return f'<div class="topics cards"{id}><ol style="--cols: {cols}">' + ''.join(card(l, base, tag) for l in lis) + '</ol></div>'
 
-def feed(lis, tag='h3'):
-    """Regional news: a ruled list, no photos."""
+def feed(lis, base, tag='h3'):
+    """Regional news: a ruled list, an icon in place of a photo (_build/icons.py)."""
     r = ''
     for l in lis:
         a, src, f, p = art(slug_of(l.h3.a)), l.select_one('.fsrc'), l.select_one('.ftag'), l.select_one('div > p')
-        r += (f'<li><div class="fd-meta"><time datetime="{a["date"]}">{txt(l.time)}</time>' +
+        ic = f'img/news/{a["slug"]}.svg'
+        r += ('<li>' + (f'<img class="fd-ic" src="{base}{ic}" alt="" width="64" height="64" loading="lazy" decoding="async">' if os.path.exists(f'{ROOT}/{ic}') else '') + f'<div class="fd-meta"><time datetime="{a["date"]}">{txt(l.time)}</time>' +
               (f'<a href="{f["href"]}">{txt(f)}</a>' if f and f.name == 'a' else '') + '</div>'
               f'<{tag}><a href="{l.h3.a["href"]}">{inner(l.h3.a)}</a></{tag}><div class="fd-text">' + (f'<p>{inner(p)}</p>' if p else '') +
               (f'<a class="src" href="{src["href"]}" target="_blank" rel="noopener noreferrer">{arrowless(txt(src))}</a>' if src else '') + '</div></li>')
@@ -415,16 +416,6 @@ def services(p):
     p.add(head2(txt(s.h2)) + '<ul class="notes" style="--cols: 4">' + ''.join(f'<li><p>{inner(l)}</p></li>' for l in s('li')) + '</ul>', txt(s.h2))
     band(p, S[2])
 
-# Real photos of the capitals from Wikimedia Commons; the licences ask for the author and the licence next to the photo
-CITY = {
-    'armenia': ('Serouj Ourishian', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0', 'https://commons.wikimedia.org/wiki/File:Mount_Ararat_and_the_Yerevan_skyline_in_spring.jpg'),
-    'georgia': ('Boris Kuznetsov', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0', 'https://commons.wikimedia.org/wiki/File:Tbilisi%2C_Georgia._View_on_historical_neighborhoods_from_a_hill.jpg'),
-    'kazakhstan': ('Ken and Nyetta', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0', 'https://commons.wikimedia.org/wiki/File:Central_Downtown_Astana_1.jpg'),
-    'kyrgyzstan': ('Bishkekmeria', 'CC0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.en', 'https://commons.wikimedia.org/wiki/File:Ala-Too-Square-2025_%282%29.jpg'),
-    'tajikistan': ('Maris Teteris', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0', 'https://commons.wikimedia.org/wiki/File:Ustod_Rudaki_Park_and_Palace_of_the_Nation_in_Dushanbe_-_panoramio.jpg'),
-    'azerbaijan': ('Suleymannabiev', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0', 'https://commons.wikimedia.org/wiki/File:%D0%A1%D1%82%D0%B0%D1%80%D0%B0%D1%8F_%D1%87%D0%B0%D1%81%D1%82%D1%8C_%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%B0_%D0%91%D0%B0%D0%BA%D1%83_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D1%81%D0%BE%D0%B2%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D1%8B%D1%85_%D0%BD%D0%B5%D0%B1%D0%BE%D1%81%D0%BA%D1%80%D1%91%D0%B1%D0%BE%D0%B2.jpg'),
-    'uzbekistan': ('Digr', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0', 'https://commons.wikimedia.org/wiki/File:Hast_Imam.JPG'),
-}
 
 def countries(p):
     p.head(); S = p.m('section'); T = S[0].select('.sec-title'); C = S[0].select('.clist')
@@ -434,7 +425,7 @@ def countries(p):
         p.add(head2(txt(t.h2)) + f'<ul class="clist">{r}</ul>', txt(t.h2))
     p.add(head2(txt(T[2].h2)) + f'<div class="duo"><p class="lead">{inner(S[0].select_one(".lede"))}</p><p>{inner(S[0].select_one(".note"))}</p></div>', txt(T[2].h2))
     s = S[2]; t = s.h2
-    p.add(head2(txt(t), more(s)) + feed(s.select('.feed > li')), txt(t))
+    p.add(head2(txt(t), more(s)) + feed(s.select('.feed > li'), p.base), txt(t))
     band(p, S[1])
 
 def country(p):
@@ -442,17 +433,15 @@ def country(p):
     f = ''.join(f'<div><dt>{txt(d.dt)}</dt><dd>{inner(d.dd)}</dd></div>' for d in s.select('.facts > div'))
     p.add(f'<dl class="facts">{f}</dl>', None, 'block block--flush block--facts')
     k = p.path.split('/')[1]
-    x = {'kazakhstan': 4, 'kyrgyzstan': 72, 'armenia': 88}.get(k)
+    x = {'kazakhstan': 86, 'kyrgyzstan': 74, 'armenia': 84, 'azerbaijan': 14, 'uzbekistan': 48}.get(k)  # what a narrow phone shows
     wide(p, 'city-' + k, False, f' style="--x: {x}%"' if x else '', 'max(100vw, 178vh)')
-    who, lic, url, src = CITY[k]
-    p.out.append(f'<p class="credit">Фото: <a href="{src}" target="_blank" rel="noopener noreferrer">{who}</a>, <a href="{url}" target="_blank" rel="noopener noreferrer">{lic}</a></p>')
     a = c[1].select_one('.btn-row a')
     p.add(f'<div class="two two--lead"><div>{head2(txt(c[0].h2))}<p class="lead">{inner(c[0].select_one(".lede"))}</p></div>'
           f'<div>{head2(txt(c[1].h2))}{rows(c[1].ul)}<div class="arrows btns"><a class="arrow" href="{a["href"]}">{txt(a)}</a></div></div></div>', txt(c[0].h2))
     s = S[1]
     p.add(head2(txt(s.h2), f'<span class="head-note">{inner(s.select_one(".sec-title .label"))}</span>') + figs(s.select_one('.figs')) +
           f'<p class="lead lead--wide lead--end">{inner(s.select_one(".lede"))}</p>', txt(s.h2), id='economy')
-    s = S[2]; p.add(head2(txt(s.h2), more(s)) + feed(s.select('.feed > li')), txt(s.h2), id='events')
+    s = S[2]; p.add(head2(txt(s.h2), more(s)) + feed(s.select('.feed > li'), p.base), txt(s.h2), id='events')
     pager(p, S[3])
 
 def li_for(slug, base):
@@ -476,7 +465,7 @@ def news(p):
     r = '<nav class="jump" aria-label="Страны">' + ''.join(f'<a href="{a["href"]}">{txt(a)}</a>' for a in s.select('.region-row a')) + '</nav>'
     for c in s.select('.ncountry'):
         t = c.select_one('.sec-title')
-        r += f'<div class="nc" id="{c["id"]}"><div class="nc-head"><h3>{txt(t.h3)}</h3><a class="arrow" href="{t.a["href"]}">{arrowless(txt(t.a))}</a></div>{feed(c.select(".feed > li"), "h4")}</div>'
+        r += f'<div class="nc" id="{c["id"]}"><div class="nc-head"><h3>{txt(t.h3)}</h3><a class="arrow" href="{t.a["href"]}">{arrowless(txt(t.a))}</a></div>{feed(c.select(".feed > li"), p.base, "h4")}</div>'
     p.add(head2(txt(s.h2)) + r, txt(s.h2))
 
 def topic(p):
@@ -608,7 +597,7 @@ def find(p):
            else m.select_one('.mb-photo img, .shot:not(.shot--logo) img, img.shot, .sv-head img, .people img, .clist img'))
     if p.path.startswith('topics/'):  # a topic about our media shows that media
         pic = next(({'src': f'img/{b[0]}.webp'} for b in BRAND.values() if b[2] == txt(soup(p.d['main']).h1)), pic)
-    pic = thumb(pic)
+    pic = thumb(pic) or ('icon' if os.path.exists(f'{ROOT}/img/{p.path}.svg') else '')
     for e in m.select('.crumbs, .credit, .cards, .pager, .band, form, .jump, .at-meta, img'): e.decompose()
     t = txt(soup(p.d['main']).h1); kind, sub = p.path.split('/')[0], '/' in p.path
     if p.path == 'services':

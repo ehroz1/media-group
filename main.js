@@ -636,7 +636,8 @@
           const img = new Image(168, 168);
           img.alt = '';
           img.decoding = 'async';
-          img.src = `${base}img/find/${r.p}.webp`;
+          img.src = r.p === 'icon' ? `${base}img/${r.u.replace(/\/$/, '')}.svg` : `${base}img/find/${r.p}.webp`;
+          if (r.p === 'icon') img.className = 'is-ic';
           a.append(img);
         }
         li.append(a);
