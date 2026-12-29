@@ -904,16 +904,8 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   border-left: 1px solid #4a4a4a;
 }
 .menu-side h4 { margin-bottom: 18px; color: #a3a3a3; font-size: var(--fs-xs); font-weight: 400; }
-.menu-side { --row: clamp(38px, 6vh, 60px); } /* seven countries stand as tall as five logos */
+.menu-side { --row: clamp(38px, 6vh, 60px); }
 .menu-col a { display: flex; align-items: center; height: var(--row); font-size: clamp(18px, 1.75vw, 28px); font-weight: 500; letter-spacing: -0.01em; }
-.menu-media a { height: calc(var(--row) * 1.4); }
-.menu-media img { zoom: 1.2; }
-.menu-col img { width: auto; }
-.ml-we { height: 30px; }
-.ml-tech { height: 23px; }
-.ml-g24 { height: 42px; }
-.ml-off { height: 19px; }
-.ml-edu { height: 28px; }
 .menu-actions { grid-column: 1 / -1; display: flex; border: 1px solid #4a4a4a; }
 .menu-actions a {
   flex: 1 1 50%;
@@ -942,7 +934,6 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
 @media (max-width: 1180px) {
   .menu-actions a { padding: 0 6px; font-size: 15px; }
   .menu-actions a::after { content: none; }
-  .menu-media img { zoom: 1; }
 }
 
 /* ---------- Responsive ---------- */
@@ -1027,7 +1018,6 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .menu-close::before, .menu-close::after { left: 11px; right: 11px; }
   .menu-lang { margin-right: 52px; }
   .menu-top { height: 68px; padding-top: 21px; }
-  .menu-media img { zoom: 1; }
   .menu-top .logo-in { width: 84px; }
   .menu-body { padding-top: 20px; }
   .menu-nav { gap: 4px; font-size: 34px; }
@@ -1054,7 +1044,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .foot-col a,
   .foot-base a,
   .menu-nav a,
-  .menu-col:not(.menu-media) a,
+  .menu-col a,
   .topics h3 a,
   .region .tag {
     background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
@@ -1089,7 +1079,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .foot-col a:hover,
   .foot-base a:hover,
   .menu-nav a:hover,
-  .menu-col:not(.menu-media) a:hover,
+  .menu-col a:hover,
   .cards li:hover h3 a,
   .region h3 a:hover,
   .region .tag:hover { background-size: 100% 1px; }
@@ -1101,7 +1091,6 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .acc summary:hover h3 { transform: translateX(6px); }
   .burger:hover span:nth-child(2) { transform: scaleX(0.6); }
   .menu-nav:hover a:not(:hover),
-  .menu-media > div:hover a:not(:hover) { opacity: 0.45; }
   .menu-actions a:hover { background: #333; }
   .menu-actions .is-main:hover { background: #d9d9d9; }
   .menu-close:hover { transform: rotate(90deg); }
