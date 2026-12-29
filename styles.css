@@ -812,13 +812,12 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
 .foot-cols { margin-top: 56px; padding-top: 32px; border-top: 1px solid #4a4a4a; }
 .foot-col a { display: block; font-size: var(--fs-m); font-weight: 500; line-height: 1.75; }
 .foot-col--two > div { columns: 2; column-gap: 24px; }
-.foot-geo { margin-top: 72px; color: #a3a3a3; font-size: var(--fs-xs); }
 .foot-base {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px 24px;
-  margin-top: 10px;
+  margin-top: 72px;
   color: #a3a3a3;
   font-size: var(--fs-xs);
 }
@@ -1009,7 +1008,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .foot-top { row-gap: 0; }
   .foot-top p { grid-column: 1; }
   .foot-cols { margin-top: 48px; }
-  .foot-geo { margin-top: 48px; }
+  .foot-base { margin-top: 48px; }
   .plat { position: static; }
   .plat-pop { left: 0; right: 0; width: auto; }
   .plat-pop a { padding: 8px 16px; }
