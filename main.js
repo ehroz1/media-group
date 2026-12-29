@@ -67,6 +67,7 @@
   // Keep every list inside the content column, also while hidden: it would widen the page
   const pops = plats.map((el) => el.querySelector('.plat-pop'));
   const placePlats = () => {
+    if (!pops.length) return;
     // All writes, then all reads, then all writes: one layout pass instead of eight
     pops.forEach((pop) => { pop.style.marginLeft = ''; });
     const limit = document.querySelector('.plats').getBoundingClientRect().right;
@@ -117,11 +118,12 @@
   const slides = Array.from(document.querySelectorAll('.slide'));
 
   const mediaHead = document.querySelector('.media-head');
-  const headText = mediaHead.querySelectorAll('.h, .head-note');
+  const headText = mediaHead ? mediaHead.querySelectorAll('.h, .head-note') : [];
   let headTravel = 1; // how far the heading scrolls before it is a bar
 
   // Distance from each text's own place to the middle of the bar
   const measure = () => {
+    if (!mediaHead) return;
     const mh = mediaHead.offsetHeight;
     const bar = mh + parseFloat(getComputedStyle(mediaHead).top);
     headTravel = Math.max(1, mh - bar);
@@ -159,8 +161,13 @@
   const cta = document.getElementById('cta');
   const heroActions = document.getElementById('hero-actions');
   const foot = document.getElementById('foot');
+  const band = document.getElementById('band');
+  const brief = document.getElementById('brief');
   const updateCta = () => {
-    cta.classList.toggle('is-on', heroActions.getBoundingClientRect().bottom < 0);
+    // Inner pages have no actions at the top; there the bar steps aside for the closing call
+    const on = heroActions ? heroActions.getBoundingClientRect().bottom < 0 : window.scrollY > 240;
+    const box = band && band.getBoundingClientRect();
+    cta.classList.toggle('is-on', on && !brief && !(box && box.top < window.innerHeight - 80 && box.bottom > 80));
     cta.classList.toggle('on-dark', foot.getBoundingClientRect().top < window.innerHeight - 26);
   };
 
@@ -194,8 +201,10 @@
     thumb.setAttribute('href', `#${active.id}`);
 
     // Heading of the media section: full size to slim bar
-    const p = Math.min(1, Math.max(0, -mediaHead.getBoundingClientRect().top / headTravel));
-    mediaHead.style.setProperty('--p', p.toFixed(3));
+    if (mediaHead) {
+      const p = Math.min(1, Math.max(0, -mediaHead.getBoundingClientRect().top / headTravel));
+      mediaHead.style.setProperty('--p', p.toFixed(3));
+    }
 
     if (reduce) return;
 
@@ -260,4 +269,52 @@
     const id = thumb.getAttribute('href').slice(1);
     document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   });
+
+  /* ---------- News page: older posts on request ---------- */
+  const moreBtn = document.getElementById('more-news');
+  if (moreBtn) {
+    const items = Array.from(document.querySelectorAll('#company-list li'));
+    const step = window.matchMedia('(max-width: 860px)').matches ? 6 : 9;
+    let shown = step;
+    const paint = () => {
+      items.forEach((li, i) => { li.hidden = i >= shown; });
+      moreBtn.hidden = shown >= items.length;
+      schedule();
+    };
+    moreBtn.addEventListener('click', () => {
+      const first = items[shown];
+      shown += step;
+      paint();
+      first.querySelector('a').focus({ preventScroll: true });
+    });
+    paint();
+  }
+
+  /* ---------- Contact form: puts the answers into a letter, there is no server here ---------- */
+  if (brief) {
+    const roles = Array.from(brief.querySelectorAll('[data-who]'));
+    const pick = (btn) => roles.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    roles.forEach((b) => b.addEventListener('click', () => pick(b)));
+    const asked = roles.find((b) => b.dataset.who === new URLSearchParams(window.location.search).get('who'));
+    if (asked) pick(asked);
+    brief.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = brief.elements;
+      const role = roles.find((b) => b.getAttribute('aria-pressed') === 'true').textContent;
+      const body = [
+        ['Я', role], ['Имя', f.name.value], ['Компания', f.company.value], ['Телефон', f.phone.value],
+        ['Email', f.email.value], ['Рынки', f.market.selectedOptions[0].textContent], ['Ваша задача', f.task.value],
+      ].filter(([, v]) => v.trim()).map(([k, v]) => `${k}: ${v}`).join('\n');
+      const mail = 'adv@wecom.agency';
+      let note = brief.querySelector('.sent');
+      if (!note) {
+        note = document.createElement('p');
+        note.className = 'sent';
+        note.setAttribute('role', 'status');
+        brief.append(note);
+      }
+      note.textContent = `Письмо с вашими ответами открылось в почте: отправьте его. Если не открылось, напишите на ${mail}.`;
+      window.location.href = `mailto:${mail}?subject=${encodeURIComponent(`Заявка с сайта: ${role}`)}&body=${encodeURIComponent(body)}`;
+    });
+  }
 })();

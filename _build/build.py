@@ -1,0 +1,454 @@
+#!/usr/bin/env python3
+"""Builds every inner page from _build/content/*.json (texts of wemedia.group) and the shell of index.html.
+
+Run:  python3 _build/build.py      (needs beautifulsoup4, lxml)
+Header, menu, footer and the action bar are taken from index.html, so edit them there and rebuild.
+"""
+import glob, json, os, re, html
+from bs4 import BeautifulSoup
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SITE = 'https://wemedia.group'
+DIM = json.load(open(f'{HERE}/images.json'))
+PAGES = {}
+for f in glob.glob(f'{HERE}/content/*.json'):
+    d = json.load(open(f))
+    PAGES[d['path'].strip('/')] = d
+
+# ---------- helpers ----------
+def soup(s): return BeautifulSoup(s, 'lxml')
+def inner(e): return e.decode_contents().strip() if e else ''
+def txt(e): return re.sub(r'\s+', ' ', e.get_text(' ', strip=True)) if e else ''
+def esc(s): return html.escape(s, quote=True)
+
+def nb(s):
+    """Headings: a short word never ends a line."""
+    return re.sub(r'(?<![\w&])((?:[А-Яа-яЁё]{1,2}|для|что|как|при|без|над|под|или)) (?=\S)', '\\1\u00a0', s)
+
+def local(url, base):
+    """Links to pages that exist here become relative; the rest stay on wemedia.group."""
+    if not url.startswith(SITE): return url
+    m = re.match(r'/?([^?#]*)(.*)$', url[len(SITE):])
+    path, tail = m.group(1).strip('/'), m.group(2)
+    if path == '': return base + tail if base != './' or tail else './'
+    return f'{base}{path}/{tail}' if path in PAGES else url
+
+def relink(s, base):
+    return re.sub(r'href="(https://wemedia\.group[^"]*)"', lambda m: f'href="{local(m.group(1), base)}"', s)
+
+def glue(s):
+    """Numbers never break from their units or thousands. Text only, tags untouched."""
+    f = lambda t: re.sub(r'(?<=\d) (?=\d{3}(?!\d)|млн|млрд|трлн|тыс)|(?<=Город) (?=24)|(?<=Gorod) (?=24)', '\u00a0', t)
+    return re.sub(r'>[^<]+<', lambda m: f(m.group(0)), s)
+
+def arrowless(s): return re.sub(r'\s*[→↗]\s*$', '', s)
+
+def img(key, base, alt='', sizes='', small=False, lazy=True, cls=''):
+    w, h = DIM[key]
+    src = f'{base}img/site/{key}.webp'
+    ss = ''
+    if small and key + '-s' in DIM and DIM[key + '-s'][0] < w:
+        sw = DIM[key + '-s'][0]
+        ss = f' srcset="{base}img/site/{key}-s.webp {sw}w, {src} {w}w" sizes="{sizes}"'
+    load = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
+    c = f' class="{cls}"' if cls else ''
+    return f'<img{c} src="{src}"{ss} alt="{esc(alt)}" width="{w}" height="{h}"{load}>'
+
+# ---------- shell ----------
+INDEX = open(f'{ROOT}/index.html').read()
+# index.html itself: keep its links pointing at our own pages
+NEW = re.sub(r'(<h[23][^>]*>)([^<]+)(?=</h)', lambda m: m.group(1) + nb(m.group(2)), glue(relink(INDEX, './')))
+if NEW != INDEX: open(f'{ROOT}/index.html', 'w').write(NEW); INDEX = NEW
+SHELL_TOP = INDEX[INDEX.index('<body>') + 6:INDEX.index('<main id="main"')]
+SHELL_END = INDEX[INDEX.index('</main>') + 7:]
+LOGOS = re.search(r'<ul class="logos" aria-label="Нам доверяют">.*?</ul>', INDEX, re.S).group(0)
+
+def shell(part, base, path):
+    part = part.replace('href="./"', f'href="{base}"')
+    part = re.sub(r'(href|src)="\./', rf'\1="{base}', part)
+    part = part.replace(' aria-current="page"', '').replace('class="is-ink" ', '')
+    part = part.replace('href="#sec-main" tabindex="-1" draggable="false">Главная', 'href="#main" tabindex="-1" draggable="false">')
+    top = path.split('/')[0] if path else ''
+    if top == 'topics': top = 'news'
+    cur = 'page' if path == top else 'true'
+    part = part.replace(f'<a href="{base}{top}/">', f'<a href="{base}{top}/" aria-current="{cur}">')
+    # the language switch opens the same page
+    part = re.sub(r'<a href="[^"]*" hreflang="ru"', f'<a href="{base}{path}/" hreflang="ru"', part)
+    return part.replace('href="https://wemedia.group/en"', f'href="https://wemedia.group/en/{path}"')
+
+# ---------- pieces ----------
+BRAND = {  # photo and white logo of every media
+    'weproject': ('weproject', 'we-project_white', 'WEproject', 'bm-we'),
+    'the-tech': ('the-tech', 'the-tech_white', 'The Tech', 'bm-tech'),
+    'gorod24': ('gorod24', 'gorod24_white', 'Город 24', 'bm-g24'),
+    'office': ('office', 'office_white', 'OFFICE', 'bm-off'),
+    'educational-bridge': ('edu-oxford', 'edubridge-logo_white', 'Educational Bridge', 'bm-edu'),
+}
+RAIL = {
+    'Что мы делаем для клиентов': 'Услуги', 'Наши медиа': 'Медиа', 'Наши партнёры': 'Партнёры',  # short names for the pill on the right line
+    'Наша аудитория и во что мы верим': 'Аудитория', 'WE Media Group в цифрах': 'В цифрах', 'Профессиональные комьюнити': 'Комьюнити',
+    'Руководители направлений и редакции': 'Редакции', 'Операционная команда': 'Команда', 'С кем мы работаем': 'Клиенты',
+    'IT-парки и технологические хабы': 'Партнёры', 'Нам доверяют': 'Клиенты', 'Последнее из региона': 'Новости',
+    'Новости компании': 'Компания', 'Новости региона по странам': 'По странам', 'Экономика в 2026 году': 'Экономика',
+    'Ключевые события': 'События', 'Партнёры и признание': 'Признание', 'Университеты, которые уже с нами': 'Университеты',
+    'Последние проекты': 'Проекты', 'WE Media Group здесь': 'Рынок', 'Политика обработки персональных данных': 'Политика',
+    'Educational Bridge': 'Edu Bridge',
+}
+def rail(h):
+    if h.startswith('Зачем'): return 'Зачем'
+    if h.startswith(('Кто читает', 'Кто смотрит', 'Кто в ')): return 'Аудитория'
+    return RAIL.get(h, h)
+
+class Page:
+    def __init__(s, path):
+        s.path, s.d = path, PAGES[path]
+        s.base = '../' * (path.count('/') + 1)
+        s.m = soup(s.d['main']).main
+        s.out, s.n = [], 0
+        for a in s.m('a', href=True):
+            a['href'] = local(a['href'], s.base)
+            if a['href'].startswith('http'): a['target'] = '_blank'; a['rel'] = 'noopener noreferrer'
+
+    def add(s, body, label=None, cls='block block--tight', id=None):
+        s.n += 1
+        lab = f' data-label="{esc(rail(label))}"' if label else ''
+        s.out.append(f'<section class="{cls}" id="{id or f"s{s.n}"}"{lab}>\n{body}\n</section>')
+
+    def crumbs(s):
+        return '<nav class="crumbs" aria-label="Навигационная цепочка">' + ' <span>/</span> '.join(
+            f'<a href="{a["href"]}">{txt(a)}</a>' for a in s.m.select('.crumbs a')) + '</nav>'
+
+    def head(s, extra=''):
+        """Plain page head: path, title, one line of text."""
+        h, l = s.m.h1, s.m.select_one('.page-head .lede')
+        lab = s.m.select_one('.page-head .label')
+        size = ' ph-title--long' if len(txt(h)) > 24 else ''
+        code = f'<p class="ph-code">{txt(lab)}</p>' if lab else ''
+        lede = f'<p class="ph-lede">{inner(l)}</p>' if l else ''
+        s.add(f'{s.crumbs()}\n<div class="ph-in">{code}<h1 class="ph-title{size}">{nb(inner(h))}</h1>{lede}</div>{extra}', txt(h), 'ph')
+
+    def html(s):
+        t, d = esc(s.d['title']), esc(s.d['desc'])
+        b = s.base
+        desc = f'\n  <meta name="description" content="{d}">\n  <meta property="og:description" content="{d}">' if d else ''
+        ph = ' has-photo' if 'panel--page' in s.out[0] else ''
+        kind = s.path.split('/')[0]
+        return f'''<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{t}</title>{desc}
+  <meta property="og:title" content="{t}">
+  <meta property="og:url" content="{SITE}/{s.path}">
+  <meta property="og:site_name" content="WE Media Group">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:type" content="{'article' if s.path.startswith('news/') else 'website'}">
+  <meta name="theme-color" content="#FCFCFC">
+  <link rel="preload" href="{b}fonts/inter-tight-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{b}fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{b}styles.css">
+  <link rel="stylesheet" href="{b}pages.css">
+</head>
+<body class="inner page-{kind}{ph}">{shell(SHELL_TOP, b, s.path)}<main id="main" tabindex="-1">
+
+{glue(chr(10).join(s.out))}
+
+  </main>{shell(SHELL_END, b, s.path)}'''
+
+    def save(s):
+        d = f'{ROOT}/{s.path}'
+        os.makedirs(d, exist_ok=True)
+        open(f'{d}/index.html', 'w').write(s.html())
+
+def head2(t, note=''):
+    return f'<div class="head"><h2 class="h">{nb(t)}</h2>{note}</div>'
+
+def more(sec):
+    a = sec.select_one('.sec-title a.label')
+    return f'<a class="arrow" href="{a["href"]}">{arrowless(txt(a))}</a>' if a else ''
+
+def figs(e):
+    r = ''
+    for d in e.find_all('div', recursive=False):
+        for u in d.select('sup'):
+            if re.search('[а-я]', txt(u)): u.name = 'small'  # «млрд» is a unit, not an index
+        if d.b: r += f'<div class="fig"><b>{inner(d.b)}</b><span>{inner(d.span)}</span></div>'
+    return f'<div class="figs">{r}</div>'
+
+def notes(ul, cols=None):
+    li = ul.find_all('li', recursive=False)
+    r = ''
+    for l in li:
+        i = l.select_one('.label')
+        r += '<li>' + (f'<span class="idx">{txt(i)}</span>' if i else '') + f'<h3>{nb(inner(l.h3))}</h3><p>{inner(l.p)}</p></li>'
+    return f'<ul class="notes" style="--cols: {cols or (4 if len(li) == 4 else 3)}">{r}</ul>'
+
+def rows(ul, cls=''):
+    return f'<ul class="rows {cls}">' + ''.join(f'<li>{inner(l)}</li>' for l in ul.find_all('li', recursive=False)) + '</ul>'
+
+def links(ul):
+    return '<ul class="rows rows--links">' + ''.join(
+        f'<li><a href="{l.a["href"]}" target="_blank" rel="noopener noreferrer">{arrowless(txt(l.a))}</a></li>' for l in ul('li')) + '</ul>'
+
+def band(p, sec):
+    """The closing call: one big line and the two actions."""
+    a = sec.select('.btn-row a')
+    p.add(f'<p class="band-text">{nb(inner(sec.select_one(".statement")))}</p>\n<div class="arrows">'
+          f'<a class="arrow" href="{a[0]["href"]}">{txt(a[0])}</a><a class="arrow arrow--muted" href="{a[1]["href"]}">{txt(a[1])}</a></div>', None, 'band', 'band')
+
+def pager(p, sec):
+    a = sec.select('.pager a')
+    t = [txt(x).strip('←→ ') for x in a]
+    p.add(f'<nav class="pager" aria-label="Соседние страницы"><a class="prev" href="{a[0]["href"]}">{t[0]}</a>'
+          f'<a href="{a[1]["href"]}">{t[1]}</a><a class="next" href="{a[2]["href"]}">{t[2]}</a></nav>')
+
+# ---------- news ----------
+ART = {}
+def art(slug):
+    """What a card needs to know about a post, read from the post itself."""
+    if slug not in ART:
+        m = soup(PAGES['news/' + slug]['main']).article
+        c = m.select_one('.cover img')
+        ART[slug] = dict(slug=slug, cover=c['src'][5:] if c else None, date=m.time['datetime'], when=txt(m.time),
+                         tags=[txt(t) for t in m.select('.meta .ftag')], region=bool(m.select_one('.meta a.ftag[href*="/countries/"]')),
+                         title=inner(m.h1))
+    return ART[slug]
+def slug_of(a): return re.search(r'news/([^/"?#]+)', a['href']).group(1)
+
+def tile(a, base):
+    """Posts without a photo get the logo of their media on black."""
+    t = ' '.join(a['tags']) + ' ' + a['title']
+    f, alt, c = ('the-tech_white', 'The Tech', 'bm-tech') if 'The Tech' in t else ('we-project_white', 'WEproject', 'bm-we') if 'WEproject' in t else ('', '', '')
+    if f: return f'<span class="shot shot--logo"><img class="{c}" src="{base}logos/{f}.svg" alt="" width="160" height="40" loading="lazy" decoding="async"></span>'
+    return f'<span class="shot shot--logo">{LOGO}</span>'
+LOGO = re.search(r'<svg class="logo-svg".*?</svg>', INDEX, re.S).group(0)
+
+def card(li, base, tag='h3'):
+    a = art(slug_of(li.h3.a))
+    ph = f'<span class="shot">{img(a["cover"], base, "", "(max-width: 860px) 95vw, 29vw", True)}</span>' if a['cover'] else tile(a, base)
+    ft = txt(li.select_one('.fmeta')); p = li.select_one('div > p')
+    return (f'<li>{ph}<time datetime="{a["date"]}">{txt(li.time)}</time>' + (f'<span class="tag">{ft}</span>' if ft else '') +
+            f'<div><{tag}><a href="{li.h3.a["href"]}">{inner(li.h3.a)}</a></{tag}>' + (f'<p>{inner(p)}</p>' if p else '') + '</div></li>')
+
+def cards(lis, base, cols=3, tag='h3', id=''):
+    return f'<div class="topics cards"{id}><ol style="--cols: {cols}">' + ''.join(card(l, base, tag) for l in lis) + '</ol></div>'
+
+def feed(lis, tag='h3'):
+    """Regional news: a ruled list, no photos."""
+    r = ''
+    for l in lis:
+        a, src, f, p = art(slug_of(l.h3.a)), l.select_one('.fsrc'), l.select_one('.ftag'), l.select_one('div > p')
+        r += (f'<li><div class="fd-meta"><time datetime="{a["date"]}">{txt(l.time)}</time>' +
+              (f'<a href="{f["href"]}">{txt(f)}</a>' if f and f.name == 'a' else '') + '</div>'
+              f'<{tag}><a href="{l.h3.a["href"]}">{inner(l.h3.a)}</a></{tag}><div class="fd-text">' + (f'<p>{inner(p)}</p>' if p else '') +
+              (f'<a class="src" href="{src["href"]}" target="_blank" rel="noopener noreferrer">{arrowless(txt(src))}</a>' if src else '') + '</div></li>')
+    return f'<ol class="feed">{r}</ol>'
+
+# ---------- templates ----------
+def photo(name, base, lazy=True, w=1400, h=788, tall=True):
+    t = f'<source media="(max-aspect-ratio: 13/20)" srcset="{base}img/{name}-tall.webp">' if tall and os.path.exists(f'{ROOT}/img/{name}-tall.webp') else ''
+    return f'<picture>{t}<img class="panel-bg" src="{base}img/{name}.webp" alt="" width="{w}" height="{h}"' + (' loading="lazy" decoding="async">' if lazy else ' fetchpriority="high">') + '</picture>'
+
+def about(p):
+    p.head()
+    S = p.m('section')
+    p.add(f'<div class="duo"><p class="lead">{inner(S[0].select_one(".lede"))}</p><p>{inner(S[0].select_one(".muted"))}</p></div>', cls='block')
+    p.out.append(f'<div class="wide-photo">{photo("hero", p.base, w=2048, h=1152, tall=False)}</div>')
+    s = S[1]; L = s.select('.lede')
+    p.add(head2(txt(s.h2)) + f'<div class="duo"><p class="lead">{inner(L[0])}</p><p>{inner(L[1])}</p></div>' + notes(s.select_one('.dirs')) +
+          f'<p class="lead lead--wide lead--end">{inner(L[2])}</p>', txt(s.h2), 'block')
+    s = S[2]
+    p.add(head2(txt(s.h2)) + '<div class="trio">' + ''.join(f'<p>{inner(x)}</p>' for x in s.select('.prose p')) + '</div>', txt(s.h2))
+    s = S[3]
+    p.add(head2(txt(s.h2)) + figs(s.select_one('.figs')) + f'<p class="foot-note">{inner(s.select_one(".wide span"))}</p>', txt(s.h2))
+    s = S[4]; acc = ''
+    for i, l in enumerate(s.select('.numbered > li')):
+        b = l.b.extract()
+        acc += f'<details{" open" if i == 0 else ""}><summary><span class="idx">0{i+1}</span><h3>{inner(b)}</h3></summary><p>{inner(l.div)}</p></details>'
+    p.add(head2(txt(s.h2)) + f'<div class="acc">{acc}</div>', txt(s.h2))
+    s = S[5]
+    p.add(head2(txt(s.h2)) + f'<p class="lead lead--wide">{inner(s.select_one(".lede"))}</p>', txt(s.h2))
+    band(p, S[6])
+
+def media(p):
+    p.head(); S = p.m('section'); r = ''
+    for b in S[0].select('.brand'):
+        a = b.select_one('.more a'); slug = a['href'].strip('/').split('/')[-1]; ph, lg, nm, c = BRAND[slug]
+        t = b.select('p')[0]
+        r += (f'<article class="mb"><a class="mb-photo" href="{a["href"]}" tabindex="-1" aria-hidden="true"><img src="{p.base}img/{ph}.webp" alt="" width="1400" height="788" loading="lazy" decoding="async">'
+              f'<img class="mb-logo {c}" src="{p.base}logos/{lg}.svg" alt="" width="160" height="40" loading="lazy" decoding="async"></a>'
+              f'<div class="mb-text"><p class="idx">{txt(b.select_one(".label"))}</p><h2>{txt(b.h2)}</h2><p>{inner(t)}</p><a class="arrow" href="{a["href"]}">{arrowless(txt(a))}</a></div></article>')
+    p.add(r, None, 'block block--flush')
+    p.add(head2(txt(S[1].h2)) + rows(S[1].ul, 'rows--big'), txt(S[1].h2))
+    band(p, S[2])
+
+def brand(p):
+    slug = p.path.split('/')[1]; ph, lg, nm, c = BRAND[slug]; H = p.m.select_one('.page-head'); a = H.select('.btn-row a')
+    p.add(f'{photo(ph, p.base, False)}<div class="panel-top">{p.crumbs()}<div><img class="pg-logo {c}" src="{p.base}logos/{lg}.svg" alt="" width="160" height="40">'
+          f'<p class="panel-meta">{txt(H.select_one(".label"))}</p><h1 class="panel-h">{txt(H.h1)}</h1></div></div>', txt(H.h1), 'panel panel--text panel--page', 'top')
+    S = p.m('section')
+    p.add(f'<div class="duo"><p class="lead">{inner(H.select_one(".lede"))}</p><div class="arrows arrows--col"><a class="arrow" href="{a[0]["href"]}">{txt(a[0])}</a>'
+          f'<a class="arrow arrow--muted" href="{a[1]["href"]}">{txt(a[1])}</a></div></div>' + figs(S[0].select_one('.figs')) +
+          ('<ul class="cities">' + ''.join(f'<li>{inner(l)}</li>' for l in S[0].select('.cities li')) + '</ul>' if S[0].select('.cities') else ''), None, 'block block--intro')
+    for s in S[1:]:
+        if s.select('.pager'): pager(p, s)
+        elif s.select('.halves'):
+            r = ''.join(f'<div>{head2(txt(d.h2))}{rows(d.ul)}</div>' for d in s.select('.halves > div'))
+            p.add(f'<div class="two">{r}</div>', txt(s.h2))
+        elif s.select('.chips'): p.add(head2(txt(s.h2)) + links(s.ul), txt(s.h2))
+        else: p.add(head2(txt(s.h2)) + notes(s.ul), txt(s.h2))
+
+def services(p):
+    p.head(); S = p.m('section'); r = ''
+    for d in S[0].select('.svc > div'):
+        sm = d.h3.small; new = ''
+        if sm: new = f'<small>{txt(sm)}</small>'; sm.extract()
+        P = d.find_all('p', recursive=False)
+        r += (f'<article class="sv"><h2>{nb(txt(d.h3))}{new}</h2><div><p>{inner(P[0])}</p>{rows(d.ul)}<p class="sv-for">{inner(P[1].i)}</p></div></article>')
+    p.add(r, None, 'block block--flush')
+    s = S[1]
+    p.add(head2(txt(s.h2)) + '<ul class="notes" style="--cols: 4">' + ''.join(f'<li><span class="idx">0{i+1}</span><p>{inner(l)}</p></li>' for i, l in enumerate(s('li'))) + '</ul>', txt(s.h2))
+    band(p, S[2])
+
+def countries(p):
+    p.head(); S = p.m('section'); T = S[0].select('.sec-title'); C = S[0].select('.clist')
+    for t, c in zip(T, C):
+        r = ''.join(f'<li><a href="{a["href"]}"><span class="idx">{txt(a.select_one(".code"))}</span><strong>{txt(a.strong)}</strong><span>{txt(a.find_all("span")[1])}</span>'
+                    f'<em class="arrow">{arrowless(txt(a.em))}</em></a></li>' for a in c('a'))
+        p.add(head2(txt(t.h2)) + f'<ul class="clist">{r}</ul>', txt(t.h2))
+    p.add(head2(txt(T[2].h2)) + f'<div class="duo"><p class="lead">{inner(S[0].select_one(".lede"))}</p><p>{inner(S[0].select_one(".note"))}</p></div>', txt(T[2].h2))
+    s = S[2]; t = s.h2
+    p.add(head2(txt(t), more(s)) + feed(s.select('.feed > li')), txt(t))
+    band(p, S[1])
+
+def country(p):
+    p.head(); S = p.m('section'); s = S[0]; c = s.select('.cols2 > div')
+    f = ''.join(f'<div><dt>{txt(d.dt)}</dt><dd>{inner(d.dd)}</dd></div>' for d in s.select('.facts > div'))
+    p.add(f'<dl class="facts">{f}</dl>', None, 'block block--flush')
+    a = c[1].select_one('.btn-row a')
+    p.add(f'<div class="two two--lead"><div>{head2(txt(c[0].h2))}<p class="lead">{inner(c[0].select_one(".lede"))}</p></div>'
+          f'<div>{head2(txt(c[1].h2))}{rows(c[1].ul)}<div class="arrows"><a class="arrow" href="{a["href"]}">{txt(a)}</a></div></div></div>', txt(c[0].h2))
+    s = S[1]
+    p.add(head2(txt(s.h2), f'<span class="head-note">{inner(s.select_one(".sec-title .label"))}</span>') + figs(s.select_one('.figs')) +
+          f'<p class="lead lead--wide lead--end">{inner(s.select_one(".lede"))}</p>', txt(s.h2), id='economy')
+    s = S[2]; p.add(head2(txt(s.h2), more(s)) + feed(s.select('.feed > li')), txt(s.h2), id='events')
+    pager(p, S[3])
+
+def li_for(slug, base):
+    """List entry for a post the source shows only after «Ещё новости»."""
+    for f in sorted(PAGES):
+        if f == 'news/' + slug: continue
+        for l in soup(PAGES[f]['main']).select('.feed > li'):
+            if slug_of(l.h3.a) == slug and l.select_one('span.ftag'):
+                l.h3.a['href'] = f'{base}news/{slug}/'; return l
+    a = art(slug); m = soup(PAGES['news/' + slug]['main']); d = inner(m.select_one('.page-head .lede'))
+    return soup(f'<li><time>{a["when"]}</time><div><div class="fmeta"><span class="ftag">{" · ".join(a["tags"])}</span></div><h3><a href="{base}news/{slug}/">{a["title"]}</a></h3>'
+                + (f'<p>{d}</p>' if d else '') + '</div></li>').li
+
+def news(p):
+    p.head(); S = p.m('section'); s = S[0]
+    lis = s.select('.feed > li'); seen = {slug_of(l.h3.a) for l in lis}
+    rest = sorted((art(k[5:]) for k in PAGES if k.startswith('news/') and k[5:] not in seen), key=lambda a: a['date'], reverse=True)
+    lis += [li_for(a['slug'], p.base) for a in rest if not a['region']]
+    p.add(head2(txt(s.h2)) + cards(lis, p.base, id=' id="company-list"') + f'<div class="more-row"><button class="more" type="button" id="more-news" hidden>{txt(s.button)}</button></div>', txt(s.h2), id='company-news')
+    s = S[1]
+    r = '<nav class="jump" aria-label="Страны">' + ''.join(f'<a href="{a["href"]}">{txt(a)}</a>' for a in s.select('.region-row a')) + '</nav>'
+    for c in s.select('.ncountry'):
+        t = c.select_one('.sec-title')
+        r += f'<div class="nc" id="{c["id"]}"><div class="nc-head"><h3>{txt(t.h3)}</h3><a class="arrow" href="{t.a["href"]}">{arrowless(txt(t.a))}</a></div>{feed(c.select(".feed > li"), "h4")}</div>'
+    p.add(head2(txt(s.h2)) + r, txt(s.h2))
+
+def topic(p):
+    p.head(); lis = p.m.select('.feed > li')
+    if p.m.find('a', href=re.compile('page=')):  # the source splits long topics in pages, here they are whole
+        seen, name = {slug_of(l.h3.a) for l in lis}, txt(p.m.h1)
+        rest = [art(k[5:]) for k in PAGES if k.startswith('news/') and k[5:] not in seen]
+        lis += [li_for(a['slug'], p.base) for a in sorted(rest, key=lambda a: a['date'], reverse=True) if name in a['tags']]
+    p.add(cards(lis, p.base, tag='h2'), None, 'block block--flush')
+
+def post(p):
+    m = p.m.article; S = m.find_all('section'); slug = p.path.split('/')[1]; a = art(slug)
+    tags = ''.join(f'<a href="{t["href"]}">{txt(t)}</a>' if t.name == 'a' else f'<span>{txt(t)}</span>' for t in m.select('.meta .ftag'))
+    c = S[0].select_one('.content'); lede = m.select_one('.page-head .lede'); src = S[0].select_one('.source')
+    for i in c('img'):
+        k = i['src'][5:]; i.replace_with(soup(img(k, p.base, i.get('alt', ''))).img)
+    for e in c('p'):
+        if not e.get_text(strip=True) and not e.img: e.decompose()
+    for e in c(['h2', 'h3', 'h4']):
+        for x in e('strong'): x.unwrap()
+        if e.name != 'h2': e.name = 'h2'
+    for e in c('span'): e.unwrap()
+    body = (f'<p class="lead">{inner(lede)}</p>' if lede else '') + (f'<div class="content">{inner(c)}</div>' if inner(c) else '')
+    if src:
+        body += f'<p class="source">{inner(src)}</p>'.replace(' ↗', '')
+    cov = m.select_one('.cover img')
+    if cov:
+        w, h = DIM[a['cover']]
+        cov = f'<figure class="cover{" cover--tall" if h > w * .85 else ""}">{img(a["cover"], p.base, cov.get("alt", ""), "(max-width: 860px) 100vw, 90vw", True, False)}</figure>'
+    long = ' at-title--long' if len(txt(m.h1)) > 70 else ''
+    p.add(f'{p.crumbs()}<h1 class="at-title{long}">{nb(inner(m.h1))}</h1><div class="at"><div class="at-meta"><time datetime="{a["date"]}">{a["when"]}</time>{tags}</div>'
+          f'<div class="at-body">{cov or ""}{body}</div></div>', 'Новость', 'ph ph--post')
+    s = S[-1]
+    p.add(head2(txt(s.h2), more(s)) + cards(s.select('.feed > li'), p.base, 4), txt(s.h2))
+
+def partners(p):
+    p.head(); S = p.m('section'); s = S[0]; b = s.select('.block'); r = ''
+    p.add(f'<p class="lead lead--wide">{inner(b[0].p)}</p>', None, 'block block--flush')
+    for d in s.select('.halves > div'):
+        ls = ''
+        for l in d.select('.logos li'):
+            if l.img:
+                k = l.img['src'][5:]; w, h = HUB[k]; z = min(170 / w, 52 / h); 
+                ls += f'<li><img class="hub" src="{p.base}partners/hub-{k}.webp" alt="{esc(l.img["alt"])}" width="{round(w*z)}" height="{round(h*z)}" loading="lazy" decoding="async"></li>'
+            else: ls += f'<li class="word">{txt(l)}</li>'
+        n = d.select_one('.note')
+        r += f'<div class="pg"><h2>{nb(txt(d.h2))}</h2><div><ul class="logos logos--hub">{ls}</ul>' + (f'<p class="foot-note">{inner(n)}</p>' if n else '') + '</div></div>'
+    p.add(r)
+    p.add('<ul class="notes" style="--cols: 3">' + ''.join(f'<li><h3>{nb(txt(d.h3))}</h3><p>{inner(d.p)}</p></li>' for d in s.select('.pgroups > div')) + '</ul>')
+    s = S[1]; p.add(head2(txt(s.h2)) + LOGOS.replace('./partners/', p.base + 'partners/') + f'<p class="foot-note">{inner(s.select_one(".note"))}</p>', txt(s.h2))
+    s = S[2]
+    p.add(head2(txt(s.h2)) + '<ul class="notes" style="--cols: 4">' + ''.join(f'<li><span class="idx">0{i+1}</span><p>{inner(l)}</p></li>' for i, l in enumerate(s('li'))) + '</ul>', None)
+    band(p, S[3])
+
+def team(p):
+    p.head()
+    for i, s in enumerate(x for x in p.m('section') if x.select('.person')):
+        r = ''
+        for d in s.select('.person'):
+            P = d('p')
+            r += (f'<li>{img(d.img["src"][5:], p.base, txt(d.h3), lazy=i > 0)}<h3>{txt(d.h3)}</h3><p>{inner(P[0])}</p>' + (f'<p class="role">{inner(P[1])}</p>' if len(P) > 1 else '') + '</li>')
+        p.add(head2(txt(s.h2)) + f'<ul class="people">{r}</ul>', txt(s.h2))
+    for s in p.m('section'):
+        if 'cta-band' in s.get('class', []): band(p, s)
+
+def contact(p):
+    p.head(); f = p.m.form; o = p.m.select('.offices'); H = p.m('h2')
+    f['id'] = 'brief'; f.attrs.pop('novalidate', None)
+    for b, v in zip(f.select('.seg button'), ('2', '10', '1', '6')): b['data-who'] = v
+    names = ['name', 'company', 'phone', 'email', 'market', 'task', 'consent']
+    for e, n in zip(f(['input', 'select', 'textarea']), names):
+        e['name'] = n; e.attrs.pop('placeholder', None)
+        if n == 'phone': e['required'] = ''
+    L = f.find_all('label')
+    for l in L[4:6]: l['class'] = 'wide'
+    f.div.unwrap() if False else None
+    btn = f.select_one('button[type=submit]'); btn['class'] = 'send'
+    btn.parent['class'] = 'send-row'
+    f.find('div')['class'] = 'who'
+    def of(u, cls): return f'<ul class="{cls}">' + ''.join(f'<li>{inner(l)}</li>' for l in u('li')) + '</ul>'
+    p.add(f'<div class="two two--form"><div>{f}</div><div><div>{head2(txt(H[0]))}{of(o[0], "offices")}</div><div>{head2(txt(H[1]))}{of(o[1], "offices")}</div></div></div>', None, 'block block--flush')
+
+def privacy(p):
+    p.head(); d = p.m.select_one('.doc'); n = d.nav
+    p.add(f'<div class="doc"><nav aria-label="{txt(n.span)}"><p class="idx">{txt(n.span)}</p>' + ''.join(str(a) for a in n('a')) + f'</nav><div class="content">{inner(d.select_one(".content"))}</div></div>', None, 'block block--flush')
+
+HUB = json.load(open(f'{HERE}/hub.json'))
+T = dict(about=about, media=media, services=services, countries=countries, news=news, partners=partners, team=team, contact=contact, privacy=privacy)
+SUB = dict(media=brand, countries=country, topics=topic, news=post)
+for path in sorted(PAGES):
+    pg = Page(path)
+    (SUB[path.split('/')[0]] if '/' in path else T[path])(pg)
+    pg.save()
+print(len(PAGES), 'pages')
