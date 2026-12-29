@@ -159,7 +159,11 @@
   /* ---------- Main actions: shown once the originals are above the screen ---------- */
   const cta = document.getElementById('cta');
   const heroActions = document.getElementById('hero-actions');
-  const updateCta = () => cta.classList.toggle('is-on', heroActions.getBoundingClientRect().bottom < 0);
+  const foot = document.getElementById('foot');
+  const updateCta = () => {
+    cta.classList.toggle('is-on', heroActions.getBoundingClientRect().bottom < 0);
+    cta.classList.toggle('on-dark', foot.getBoundingClientRect().top < window.innerHeight - 26);
+  };
 
   let ticking = false;
 
