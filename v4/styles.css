@@ -50,6 +50,10 @@ body {
 
 body.is-locked { overflow: hidden; }
 
+/* No system scrollbar: the timeline on the right shows the position. Scrolling still works */
+html, .menu { scrollbar-width: none; }
+html::-webkit-scrollbar, .menu::-webkit-scrollbar { display: none; }
+
 img { display: block; max-width: 100%; }
 
 a { color: inherit; text-decoration: none; }
