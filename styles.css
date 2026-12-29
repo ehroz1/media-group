@@ -942,7 +942,7 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
 @media (max-width: 860px) {
   :root { --rail: 0px; --m: 20px; }
   .topbar.is-fixed { height: 56px; }
-  .topbar.is-fixed .logo { top: 16px; }
+  .topbar.is-fixed .logo { top: 17px; }
   /* A row to swipe under the logo; in the pinned bar it sits between the logo and the button */
   .topnav {
     top: 62px;
@@ -965,18 +965,21 @@ picture { display: contents; } /* a tall crop of the same photo is served to pho
   .logo { top: 21px; left: 20px; width: 76px; }
   .rail { position: static; width: auto; background: none; }
   .timeline { display: none; }
+  /* On the middle line of the bar, no plate behind it */
   .burger {
     position: fixed;
     z-index: 40;
-    top: 12px;
-    right: 14px;
+    top: 6px;
+    right: 8px;
     left: auto;
     width: 44px;
     height: 44px;
     margin: 0;
-    border-radius: 50%;
-    background: var(--bg);
+    transition: opacity 0.2s, visibility 0s;
   }
+  .burger.at-top { top: 10px; }
+  .burger.on-photo { color: #fff; }
+  .burger.is-off:not(:focus-visible) { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
   .burger span { left: 12px; right: 12px; }
   .burger span:nth-child(1) { top: 16px; }
   .burger span:nth-child(2) { top: 22px; }

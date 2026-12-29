@@ -143,6 +143,17 @@
     if (current) topnav.scrollLeft = current.offsetLeft - (topnav.clientWidth - current.offsetWidth) / 2;
   };
   showCurrent();
+  // Phones: the menu button belongs to the bar, it comes and goes with it
+  const burger = document.getElementById('menu-toggle');
+  const photoTop = !document.body.classList.contains('inner') || document.body.classList.contains('has-photo');
+  const updateBurger = () => {
+    const atTop = window.scrollY < 24 && !topbar.classList.contains('is-fixed');
+    const head = mediaHead && mediaHead.getBoundingClientRect();
+    const inMedia = head && -head.top >= headTravel - 1 && head.bottom > 40; // «Наши медиа» is pinned
+    burger.classList.toggle('at-top', atTop);
+    burger.classList.toggle('on-photo', atTop && photoTop);
+    burger.classList.toggle('is-off', !(atTop || inMedia || topbar.classList.contains('is-shown')));
+  };
   let lastY = window.scrollY;
   const updateTopbar = () => {
     const y = Math.max(0, window.scrollY);
@@ -187,6 +198,7 @@
   const update = () => {
     ticking = false;
     updateTopbar();
+    updateBurger();
     updateCta();
     const vh = window.innerHeight;
     const max = Math.max(1, root.scrollHeight - vh);
