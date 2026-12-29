@@ -248,7 +248,7 @@ main,
 
 /* ---------- Section layout: one left edge, heading on top ---------- */
 
-.block { padding: 96px var(--m); }
+.block { padding: 136px var(--m); }
 .block--tight { padding-top: 0; }
 
 .head {
@@ -788,7 +788,7 @@ main,
   .burger span:nth-child(1) { top: 16px; }
   .burger span:nth-child(2) { top: 22px; }
   .burger span:nth-child(3) { top: 28px; }
-  .block { padding: 64px var(--m); }
+  .block { padding: 88px var(--m); }
   .block--tight { padding-top: 0; }
   .media-head { padding-bottom: 0; }
   .head { margin-bottom: 28px; padding-top: 16px; }
