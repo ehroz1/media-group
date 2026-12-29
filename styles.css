@@ -500,16 +500,6 @@ main,
   cursor: pointer;
 }
 .plat button { white-space: nowrap; }
-.plat button i {
-  display: inline-block;
-  width: 0.95em;
-  height: 0.95em;
-  margin-right: 0.35em;
-  vertical-align: -0.1em;
-  background: currentColor;
-  -webkit-mask: var(--i) center / contain no-repeat;
-  mask: var(--i) center / contain no-repeat;
-}
 .plat.is-open button { color: var(--ink); }
 .plat-pop {
   position: absolute;
@@ -537,13 +527,13 @@ main,
   line-height: 1.35;
 }
 .plat-pop b { display: flex; align-items: center; gap: 10px; min-height: 26px; font-weight: 520; white-space: nowrap; }
-/* White logo files, turned black on the light list. Heights balance their visual weight */
-.plat-pop img { width: auto; filter: brightness(0); }
-.plat-pop .pl-we { height: 20px; }
-.plat-pop .pl-tech { height: 15px; }
-.plat-pop .pl-off { height: 12px; }
-.plat-pop .pl-edu { height: 18px; }
-.plat-pop .pl-g24 { height: 26px; }
+/* White logo files, turned the text gray on the light list. Heights balance their visual weight */
+.plat-pop img { width: auto; filter: brightness(0) invert(0.37); }
+.plat-pop .pl-we { height: 17px; }
+.plat-pop .pl-tech { height: 12.5px; }
+.plat-pop .pl-off { height: 10px; }
+.plat-pop .pl-edu { height: 15px; }
+.plat-pop .pl-g24 { height: 21px; }
 .plat-pop span { color: var(--gray); }
 .plat-pop a:hover,
 .plat-pop a:focus-visible { background: var(--ink); color: var(--bg); }
