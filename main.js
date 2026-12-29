@@ -1,5 +1,6 @@
 (() => {
   const root = document.documentElement;
+  const base = new URL('.', document.currentScript.src).href; // the site's own folder
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- Menu overlay ---------- */
@@ -324,15 +325,83 @@
     paint();
   }
 
-  /* ---------- Contact form: a placeholder, nothing is sent anywhere yet ---------- */
+  /* ---------- Contact form: three steps, hints next to the fields ---------- */
   if (brief) {
+    // Nothing is sent yet. To switch the form on, put the address that takes the form into data-send
+    const sendTo = brief.dataset.send;
+    const mail = 'adv@wecom.agency';
     const roles = Array.from(brief.querySelectorAll('[data-who]'));
     const pick = (btn) => roles.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     roles.forEach((b) => b.addEventListener('click', () => pick(b)));
     const asked = roles.find((b) => b.dataset.who === new URLSearchParams(window.location.search).get('who'));
     if (asked) pick(asked);
-    brief.addEventListener('submit', (e) => {
-      e.preventDefault();
+
+    const { name, company, phone, email, market, task, consent } = brief.elements;
+    brief.noValidate = true;
+    const wrong = new Map([
+      [phone, () => {
+        if (!phone.value.trim()) return 'Укажите телефон, чтобы мы могли ответить';
+        return phone.value.replace(/\D/g, '').length < 9 ? 'Проверьте номер: не хватает цифр' : '';
+      }],
+      [email, () => (email.value.trim() && !/^\S+@\S+\.\S{2,}$/.test(email.value.trim()) ? 'Проверьте адрес, пример: name@company.com' : '')],
+      [consent, () => (consent.checked ? '' : 'Отметьте согласие, без него заявку принять нельзя')],
+    ]);
+    const check = (field) => {
+      const text = wrong.get(field)();
+      const label = field.closest('label');
+      let hint = label.querySelector('.hint');
+      if (text && !hint) {
+        hint = document.createElement('small');
+        hint.className = 'hint';
+        hint.id = `hint-${field.name}`;
+        label.append(hint);
+      }
+      if (hint) hint.textContent = text;
+      label.classList.toggle('is-wrong', Boolean(text));
+      if (text) { field.setAttribute('aria-invalid', 'true'); field.setAttribute('aria-describedby', hint.id); }
+      else { field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby'); }
+      return !text;
+    };
+    wrong.forEach((_, field) => {
+      // Speak up only after the person has left a filled field; clear the hint as soon as it is right
+      field.addEventListener('blur', () => { if (field !== consent && field.value.trim()) check(field); });
+      field.addEventListener(field === consent ? 'change' : 'input', () => { if (field.hasAttribute('aria-invalid')) check(field); });
+    });
+
+    const steps = Array.from(brief.querySelectorAll('.step'));
+    const marks = Array.from(brief.querySelectorAll('.step-bar i'));
+    const back = brief.querySelector('.step-back');
+    const next = brief.querySelector('.step-next');
+    const send = brief.querySelector('.send[type="submit"]');
+    steps.forEach((el, i) => el.querySelector('legend').insertAdjacentHTML('beforeend', `<span>Шаг ${i + 1} из ${steps.length}</span>`));
+    let at = 0;
+    const go = (to, focus = true) => {
+      at = to;
+      steps.forEach((el, i) => el.classList.toggle('is-on', i === at));
+      marks.forEach((el, i) => el.classList.toggle('is-on', i <= at));
+      back.hidden = at === 0;
+      const last = at === steps.length - 1;
+      next.hidden = last;
+      send.hidden = !last;
+      if (!focus) return;
+      const legend = steps[at].querySelector('legend');
+      legend.tabIndex = -1;
+      legend.focus({ preventScroll: true });
+      if (brief.getBoundingClientRect().top < 0) brief.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    };
+    go(0, false);
+    back.addEventListener('click', () => go(at - 1));
+    next.addEventListener('click', () => go(at + 1));
+
+    const letter = () => {
+      const rows = [
+        ['Я', roles.find((b) => b.getAttribute('aria-pressed') === 'true').textContent], ['Компания', company.value],
+        ['Рынки', market.selectedOptions[0].textContent], ['Задача', task.value],
+        ['Имя', name.value], ['Телефон', phone.value], ['Email', email.value],
+      ].filter(([, v]) => v.trim()).map(([k, v]) => `${k}: ${v.trim()}`);
+      return `mailto:${mail}?subject=${encodeURIComponent('Заявка с сайта WE Media Group')}&body=${encodeURIComponent(rows.join('\r\n'))}`;
+    };
+    const say = (html) => {
       let note = brief.querySelector('.sent');
       if (!note) {
         note = document.createElement('p');
@@ -340,7 +409,255 @@
         note.setAttribute('role', 'status');
         brief.append(note);
       }
-      note.textContent = 'Форма пока не отправляет заявки. Напишите на adv@wecom.agency.';
+      note.innerHTML = html;
+    };
+    const done = (text) => { send.textContent = text; send.classList.add('is-done'); };
+    const undo = () => {
+      if (!send.classList.contains('is-done')) return;
+      send.textContent = 'Отправить';
+      send.classList.remove('is-done');
+      brief.querySelector('.sent')?.remove();
+    };
+    brief.addEventListener('input', undo);
+    roles.forEach((b) => b.addEventListener('click', undo));
+
+    brief.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (at < steps.length - 1) { go(at + 1); return; } // Enter in a field
+      const bad = [...wrong.keys()].filter((field) => !check(field));
+      if (bad.length) { bad[0].focus(); return; }
+      if (send.classList.contains('is-done') || send.disabled) return;
+      if (!sendTo) {
+        done('Заявка собрана');
+        say(`Форма пока не отправляет заявки сама. <a href="${letter().replace(/"/g, '&quot;')}">Откройте готовое письмо</a> или напишите на <a href="mailto:${mail}">${mail}</a>.`);
+        return;
+      }
+      send.disabled = true;
+      send.textContent = 'Отправляем';
+      const data = new FormData(brief);
+      data.set('who', roles.find((b) => b.getAttribute('aria-pressed') === 'true').dataset.who);
+      try {
+        const res = await fetch(sendTo, { method: 'POST', body: data });
+        if (!res.ok) throw new Error(res.status);
+        done('Готово');
+        say('Спасибо! Мы получили заявку.');
+      } catch {
+        send.textContent = 'Отправить';
+        say(`Не получилось отправить. Попробуйте ещё раз или напишите на <a href="mailto:${mail}">${mail}</a>.`);
+      }
+      send.disabled = false;
+    });
+  }
+
+  /* ---------- Email: a click copies the address ---------- */
+  document.addEventListener('click', async (e) => {
+    const a = e.target.closest('a[href^="mailto:"], a[href^="tel:"]');
+    if (!a || a.href.includes('?') || !navigator.clipboard) return;
+    e.preventDefault();
+    try {
+      await navigator.clipboard.writeText(decodeURIComponent(a.getAttribute('href').replace(/^\w+:/, '')));
+    } catch { window.location.href = a.href; return; }
+    document.querySelector('.copied')?.remove();
+    const tip = document.createElement('span');
+    tip.className = 'copied';
+    tip.setAttribute('role', 'status');
+    document.body.append(tip);
+    tip.textContent = 'Скопировано';
+    const r = a.getClientRects()[0];
+    tip.style.left = `${Math.min(window.innerWidth - tip.offsetWidth - 8, Math.max(8, r.left + r.width / 2 - tip.offsetWidth / 2))}px`;
+    tip.style.top = `${r.top > 48 ? r.top - tip.offsetHeight - 6 : r.bottom + 6}px`;
+    setTimeout(() => tip.remove(), 1400);
+  });
+
+  /* ---------- Post: how much is left to read ---------- */
+  const reading = document.querySelector('.at-body');
+  if (reading) {
+    const line = document.createElement('div');
+    line.className = 'reading';
+    line.setAttribute('aria-hidden', 'true');
+    document.body.append(line);
+    const read = () => {
+      const way = reading.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+      line.hidden = way < window.innerHeight * 0.4; // a short post needs no line
+      line.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / Math.max(1, way)))})`;
+    };
+    window.addEventListener('scroll', read, { passive: true });
+    window.addEventListener('resize', read, { passive: true });
+    window.addEventListener('load', read);
+    read();
+  }
+
+  /* ---------- News card to post: the cover grows into its new place ---------- */
+  if ('onpageswap' in window && !reduce) {
+    let card = null;
+    const cover = document.querySelector('.cover');
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href]');
+      const item = a && /\/news\/[^/]+\/$/.test(a.href) && a.closest('li');
+      const img = item && item.querySelector('.shot:not(.shot--logo) img');
+      card = img ? { img, href: a.href } : null;
+    });
+    window.addEventListener('pageswap', (e) => {
+      if (!e.viewTransition) return;
+      const box = card && card.img.getBoundingClientRect();
+      const seen = box && box.bottom > 0 && box.top < window.innerHeight;
+      if (!seen || !e.activation || e.activation.entry.url !== card.href) { e.viewTransition.skipTransition(); return; }
+      if (cover) cover.style.viewTransitionName = 'none';
+      card.img.style.viewTransitionName = 'cover';
+    });
+    window.addEventListener('pageshow', () => {
+      if (card) card.img.style.viewTransitionName = '';
+      if (cover) cover.style.viewTransitionName = '';
+      card = null;
+    });
+  }
+
+  /* ---------- Geography: the capital next to the pointer ---------- */
+  const geo = document.querySelector('.geo');
+  if (geo && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const peek = document.createElement('div');
+    peek.className = 'peek';
+    peek.setAttribute('aria-hidden', 'true');
+    document.body.append(peek);
+    const shots = new Map();
+    geo.querySelectorAll('a').forEach((a) => {
+      const slug = a.href.split('/').at(-2);
+      const show = (e) => {
+        if (e.pointerType !== 'mouse') return;
+        if (!shots.has(slug)) {
+          const img = new Image();
+          img.alt = '';
+          img.sizes = '300px';
+          img.srcset = `${base}img/photo/city-${slug}-360.webp 360w, ${base}img/photo/city-${slug}-900.webp 900w`;
+          peek.append(img);
+          shots.set(slug, img);
+        }
+        shots.forEach((img, key) => img.classList.toggle('is-on', key === slug));
+        peek.classList.add('is-on');
+      };
+      a.addEventListener('pointerenter', show);
+      a.addEventListener('pointerleave', () => peek.classList.remove('is-on'));
+      a.addEventListener('pointermove', (e) => {
+        // Above the pointer, so that the names below stay readable
+        const x = Math.min(window.innerWidth - 300 - 90, e.clientX + 18);
+        const y = e.clientY - 169 - 18;
+        peek.style.transform = `translate(${x}px, ${y < 60 ? e.clientY + 28 : y}px)`;
+      });
+    });
+    window.addEventListener('scroll', () => peek.classList.remove('is-on'), { passive: true });
+  }
+
+  /* ---------- Media page on phones: the block in the middle takes its colour ---------- */
+  const brands = document.querySelectorAll('.mb');
+  if (brands.length && window.matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('is-now', e.isIntersecting)), { rootMargin: '-45% 0px -45% 0px' });
+    brands.forEach((el) => io.observe(el));
+  }
+
+  /* ---------- Search ---------- */
+  const find = document.getElementById('find');
+  if (find && find.showModal) {
+    const input = document.getElementById('find-input');
+    const list = document.getElementById('find-list');
+    const note = document.getElementById('find-note');
+    const tidy = (s) => s.toLowerCase().replace(/ё/g, 'е').replace(/\u00a0/g, ' ');
+    // Russian endings change: compare words without them
+    const stem = (w) => (w.length > 6 ? w.slice(0, -2) : w.length > 4 ? w.slice(0, -1) : w);
+    const starts = (text, w) => text.startsWith(w) || new RegExp(`[^a-zа-я0-9]${w}`).test(text);
+    let data = null;
+    let active = -1;
+    const load = () => {
+      if (!data) {
+        data = fetch(`${base}search.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then((rows) => rows.map(([t, u, k, d, x]) => ({ t, u, k, d, lt: tidy(t), ld: tidy(d), lx: tidy(x) })));
+        data.catch(() => { data = null; });
+      }
+      return data;
+    };
+    const mark = (el, text, words) => {
+      const re = words.length ? new RegExp(`(^|[^a-zа-яё0-9])((?:${words.map((w) => w.replace(/е/g, '[её]')).join('|')})[a-zа-яё0-9]*)`, 'gi') : null;
+      let from = 0;
+      if (re) {
+        for (const m of text.matchAll(re)) {
+          const a = m.index + m[1].length;
+          el.append(text.slice(from, a));
+          const b = document.createElement('mark');
+          b.textContent = m[2];
+          el.append(b);
+          from = a + m[2].length;
+        }
+      }
+      el.append(text.slice(from));
+    };
+    const choose = (i) => {
+      const items = Array.from(list.children);
+      active = items.length ? (i + items.length) % items.length : -1;
+      items.forEach((li, n) => li.setAttribute('aria-selected', String(n === active)));
+      if (active < 0) { input.removeAttribute('aria-activedescendant'); return; }
+      input.setAttribute('aria-activedescendant', items[active].id);
+      items[active].scrollIntoView({ block: 'nearest' });
+    };
+    let turn = 0;
+    const search = async () => {
+      const mine = ++turn;
+      const words = (tidy(input.value).match(/[a-zа-я0-9]+/g) || []).map(stem);
+      if (!words.length || words.join('').length < 2) {
+        list.replaceChildren(); note.textContent = ''; input.setAttribute('aria-expanded', 'false'); choose(0);
+        return;
+      }
+      let rows;
+      try { rows = await load(); } catch { note.textContent = 'Поиск не загрузился. Проверьте интернет и попробуйте ещё раз.'; return; }
+      if (mine !== turn) return;
+      const order = { Страница: 5, Медиа: 5, Услуга: 5, Страна: 5, Команда: 4, Тема: 3, Новость: 0 };
+      const found = [];
+      rows.forEach((r, i) => {
+        let score = 0;
+        for (const w of words) {
+          const s = starts(r.lt, w) ? 20 : starts(r.ld, w) ? 6 : starts(r.lx, w) ? 1 : 0;
+          if (!s) return;
+          score += s;
+        }
+        found.push({ r, i, score: score + order[r.k] });
+      });
+      found.sort((a, b) => b.score - a.score || a.i - b.i);
+      list.replaceChildren(...found.slice(0, 8).map(({ r }, i) => {
+        const li = document.createElement('li');
+        li.id = `find-${i}`;
+        li.setAttribute('role', 'option');
+        const a = document.createElement('a');
+        a.href = base + r.u;
+        a.tabIndex = -1;
+        const [k, b, d] = ['small', 'b', 'span'].map((t) => document.createElement(t));
+        k.textContent = r.k;
+        mark(b, r.t, words);
+        mark(d, r.d, words);
+        a.append(k, b, d);
+        li.append(a);
+        return li;
+      }));
+      input.setAttribute('aria-expanded', String(found.length > 0));
+      note.textContent = found.length ? (found.length > 8 ? `Найдено: ${found.length}. Показаны первые 8` : `Найдено: ${found.length}`) : 'Ничего не нашлось. Попробуйте другое слово.';
+      choose(0);
+    };
+    const openers = document.querySelectorAll('[data-find]');
+    openers.forEach((b) => {
+      b.addEventListener('pointerenter', () => load().catch(() => {}), { once: true });
+      b.addEventListener('click', () => { find.showModal(); input.focus(); input.select(); load().catch(() => {}); });
+    });
+    find.querySelector('.find-close').addEventListener('click', () => find.close());
+    find.addEventListener('click', (e) => {
+      if (e.target === find) find.close(); // the dim area
+      if (e.target.closest('.find-list a')) { find.close(); if (menu.classList.contains('is-open')) setMenu(false); }
+    });
+    input.addEventListener('input', search);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); choose(active + (e.key === 'ArrowDown' ? 1 : -1)); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); find.close(); }
+    });
+    find.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); }); // the menu behind stays
+    find.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      list.children[active]?.querySelector('a').click();
     });
   }
 })();

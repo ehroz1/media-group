@@ -295,8 +295,29 @@
 .offices li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
 .offices b { font-family: var(--sans); font-size: var(--fs-m); font-weight: 520; }
 .offices span { font-family: var(--sans); font-size: var(--fs-xs); color: var(--gray); }
-#brief { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; font-family: var(--sans); }
-#brief > .who, #brief > .wide, #brief > .consent, #brief > .send-row, #brief > .sent { grid-column: 1 / -1; }
+#brief { font-family: var(--sans); }
+/* Three steps lie in one cell: the buttons below stay where they are */
+.steps { display: grid; }
+.step { grid-area: 1 / 1; align-content: start; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.step:not(.is-on) { visibility: hidden; }
+.step legend { display: flex; align-items: baseline; justify-content: space-between; width: 100%; margin-bottom: 26px; padding: 0; font-size: var(--fs-lm); font-weight: 520; line-height: 1.2; letter-spacing: -0.02em; }
+.step legend:focus { outline: 0; }
+.step legend span { color: var(--gray); font-size: var(--fs-xs); font-weight: 450; letter-spacing: 0; }
+.step > :is(.who, .wide, .consent) { grid-column: 1 / -1; }
+.step-bar { display: flex; gap: 6px; margin-bottom: 22px; }
+.step-bar i { position: relative; flex: 1; height: 2px; background: var(--line); }
+.step-bar i::before { content: ""; position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; }
+.step-bar i.is-on::before { transform: none; }
+.send-row { display: flex; gap: 12px; margin-top: 28px; }
+.send-row [hidden] { display: none; }
+.step-back { height: 52px; padding: 0 24px; border: 1px solid var(--ink); background: none; color: var(--ink); font: 520 16px/1 var(--sans); cursor: pointer; }
+.step-next::after { content: "\2192"; margin-left: 0.4em; font-weight: 450; }
+.send { min-width: 168px; }
+.send.is-done { background: #1f6b43; border-color: #1f6b43; }
+.send.is-done::before { content: ""; display: inline-block; width: 6px; height: 11px; margin: 0 12px 2px 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); vertical-align: middle; }
+.hint { display: block; margin-top: 8px; color: #b3261e; font-size: 15px; font-weight: 450; line-height: 1.35; }
+.hint:empty { display: none; }
+.consent .hint { flex-basis: 100%; margin-top: -4px; }
 #brief label, #brief .label { font-size: 16px; font-weight: 500; line-height: 1.3; color: var(--ink); }
 #brief .label { display: block; margin-bottom: 8px; }
 #brief .seg { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -317,11 +338,39 @@
 #brief select { appearance: none; padding-right: 44px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' fill='none' stroke='%231a1a1a' stroke-width='1.5'%3E%3Cpath d='m1 1 6 6 6-6'/%3E%3C/svg%3E") right 16px center no-repeat; }
 #brief textarea { height: 140px; min-height: 112px; padding: 13px 16px; resize: vertical; }
 #brief :is(input, select, textarea):focus { outline: 0; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-#brief .consent { display: flex; gap: 12px; font-size: 15px; font-weight: 400; line-height: 1.4; }
+#brief .consent { display: flex; flex-wrap: wrap; gap: 12px; font-size: 15px; font-weight: 400; line-height: 1.4; }
 #brief .consent input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+#brief .consent > span { flex: 1; }
+#brief .is-wrong :is(input:not([type="checkbox"]), textarea) { border-color: #b3261e; background-color: #fdf4f3; }
+#brief .is-wrong :is(input, textarea):focus { box-shadow: inset 0 0 0 1px #b3261e; }
+#brief .is-wrong input[type="checkbox"] { outline: 2px solid #b3261e; outline-offset: 2px; }
 #brief .consent input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 #brief .consent a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.sent { font-size: 16px; line-height: 1.45; }
+.sent { margin-top: 18px; font-size: 16px; line-height: 1.45; }
+.sent a { border-bottom: 1px solid currentColor; }
+
+/* Post: a thin line at the very top shows how much is left. White + difference: dark on light, light on dark */
+.reading { position: fixed; z-index: 26; top: 0; left: 0; right: 0; height: 3px; background: #fff; mix-blend-mode: difference; transform: scaleX(0); transform-origin: 0 0; pointer-events: none; }
+.at-head .cover { view-transition-name: cover; }
+
+/* Colour of every media: the rule, the title and the buttons take it on hover */
+.by-weproject { --brand: #c8500f; }          /* our choice: the brand is black and white */
+.by-the-tech { --brand: #783de1; }           /* the-tech.media */
+.by-gorod24 { --brand: #a3282e; }            /* the Tbilisi launch poster */
+.by-office { --brand: #0f7a45; }             /* the green light of their photo */
+.by-educational-bridge { --brand: #0a34f5; } /* edubridge.media */
+.mb { position: relative; }
+.mb::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 3px; background: var(--brand); transform: scaleX(0); transform-origin: 0 0; }
+.mb.is-now::before { transform: none; }
+.mb.is-now .arrow { color: var(--brand); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .step.is-on { animation: fade-in 0.25s; }
+  .step-bar i::before { transition: transform 0.3s var(--ease); }
+  .hint { animation: fade-in 0.2s; }
+  .mb::before { transition: transform 0.3s var(--ease); }
+  #brief :is(input:not([type="checkbox"]), textarea) { transition: border-color 0.2s, background-color 0.2s; }
+}
 
 @media (hover: hover) {
   .crumbs a:hover { color: var(--ink); }
@@ -330,7 +379,12 @@
   .fd-meta a:hover, .pager a:not([class]):hover { color: var(--ink); }
   .at-head .crumbs a:hover, .at-meta a:hover { color: var(--bg); }
   .more:hover { background: var(--ink); color: var(--bg); }
-  .send:hover { background: #444; }
+  .send:not(.is-done):hover { background: #444; }
+  .step-back:hover { background: var(--ink); color: var(--bg); }
+  .mb:hover::before { transform: none; }
+  .mb:hover .arrow { color: var(--brand); }
+  [class*=" by-"] .btns .arrow:hover { border-color: var(--brand); background: var(--brand); color: #fff; }
+  .page-media .rows--links a:hover { color: var(--brand, var(--gray)); }
   .rows--tg a:hover { color: var(--gray); }
   .mb-photo:hover::after { background: rgba(0, 0, 0, 0.36); }
   #brief :is(input:not([type="checkbox"]), select, textarea):hover { border-color: var(--ink); }
@@ -399,10 +453,12 @@
   .people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
   .people h3 { margin-top: 12px; }
   .people p { font-size: 15px; }
-  #brief { gap: 20px 16px; }
-  #brief > label { grid-column: 1 / -1; }
+  .step { gap: 20px 16px; }
+  .step > label { grid-column: 1 / -1; }
+  .step:not(.is-on) { display: none; }
+  .step legend { margin-bottom: 20px; }
   .pager { grid-template-columns: 1fr 1fr; }
   .pager a:not([class]) { grid-column: 1 / -1; grid-row: 2; text-align: center; padding: 8px; }
   .more { width: 100%; }
-  .send { width: 100%; }
+  .send { flex: 1; }
 }

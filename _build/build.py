@@ -155,7 +155,7 @@ class Page:
   <link rel="stylesheet" href="{b}styles.css">
   <link rel="stylesheet" href="{b}pages.css">
 </head>
-<body class="inner page-{kind}{ph}">{shell(SHELL_TOP, b, s.path)}<main id="main" tabindex="-1">
+<body class="inner page-{kind}{ph}{" by-" + s.path.split("/")[1] if s.path.startswith("media/") else ""}">{shell(SHELL_TOP, b, s.path)}<main id="main" tabindex="-1">
 
 {glue(windows(s, chr(10).join(s.out)))}
 
@@ -297,7 +297,7 @@ def media(p):
     for b in S[0].select('.brand'):
         a = b.select_one('.more a'); slug = a['href'].strip('/').split('/')[-1]; ph, lg, nm, c = BRAND[slug]
         t = b.select('p')[0]
-        r += (f'<article class="mb"><a class="mb-photo" href="{a["href"]}" tabindex="-1" aria-hidden="true"><img src="{p.base}img/{ph}.webp" alt="" width="1400" height="788" loading="lazy" decoding="async">'
+        r += (f'<article class="mb by-{slug}"><a class="mb-photo" href="{a["href"]}" tabindex="-1" aria-hidden="true"><img src="{p.base}img/{ph}.webp" alt="" width="1400" height="788" loading="lazy" decoding="async">'
               f'<img class="mb-logo {c}" src="{p.base}logos/{lg}.svg" alt="" loading="lazy" decoding="async"></a>'
               f'<div class="mb-text"><p class="idx">{txt(b.select_one(".label"))}</p><h2>{txt(b.h2)}</h2><p>{inner(t)}</p><a class="arrow" href="{a["href"]}">{arrowless(txt(a))}</a></div></article>')
     p.add(r, None, 'block block--flush')
@@ -392,7 +392,7 @@ def services(p):
         sm = d.h3.small; new = ''
         if sm: new = f'<small>{txt(sm)}</small>'; sm.extract()
         P = d.find_all('p', recursive=False)
-        r += (f'<article class="sv"><div class="sv-head"><h2>{nb(txt(d.h3))}{new}</h2>{shot(f"svc-{i+1}", p.base, "(max-width: 860px) 95vw, 36vw", (640, 1200), (3, 2), i > 0)}</div><div><p>{inner(P[0])}</p>{rows(d.ul)}<p class="sv-for">{inner(P[1].i)}</p></div></article>')
+        r += (f'<article class="sv" id="svc-{i+1}"><div class="sv-head"><h2>{nb(txt(d.h3))}{new}</h2>{shot(f"svc-{i+1}", p.base, "(max-width: 860px) 95vw, 36vw", (640, 1200), (3, 2), i > 0)}</div><div><p>{inner(P[0])}</p>{rows(d.ul)}<p class="sv-for">{inner(P[1].i)}</p></div></article>')
     p.add(r, None, 'block block--flush')
     s = S[1]
     p.add(head2(txt(s.h2)) + '<ul class="notes" style="--cols: 4">' + ''.join(f'<li><p>{inner(l)}</p></li>' for l in s('li')) + '</ul>', txt(s.h2))
@@ -537,12 +537,23 @@ def contact(p):
     other = BeautifulSoup('<option>Другое</option>', 'html.parser').option; f.select_one('select').append(other)
     L = f.find_all('label')
     for l in L[4:6]: l['class'] = 'wide'
-    f.div.unwrap() if False else None
     btn = f.select_one('button[type=submit]'); btn['class'] = 'send'
     btn.parent['class'] = 'send-row'
     f.find('div')['class'] = 'who'
+    who, send = f.find('div'), btn.parent
+    who.extract(); send.extract(); L = [l.extract() for l in L]  # name, company, phone, email, market, task, consent
+    f.clear()
+    # Three short steps; without scripts all of them are open one under another
+    parts = [('Кто вы', [who, L[1]]), ('Задача', [L[4], L[5]]), ('Контакты', [L[0], L[2], L[3], L[6]])]
+    L[0]['class'] = L[1]['class'] = 'wide'
+    f.append(soup('<div class="steps">' + ''.join(
+        f'<fieldset class="step{" is-on" if i == 0 else ""}"><legend>{t}</legend>{"".join(map(str, e))}</fieldset>' for i, (t, e) in enumerate(parts)) + '</div>').div)
+    f.insert(0, soup('<div class="step-bar" aria-hidden="true"><i class="is-on"></i><i></i><i></i></div>').div)
+    send.insert(0, soup('<button class="send step-next" type="button">Далее</button>').button)
+    send.insert(0, soup('<button class="step-back" type="button" hidden>Назад</button>').button)
+    f.append(send)
     def of(u, cls): return f'<ul class="{cls}">' + ''.join(f'<li>{inner(l)}</li>' for l in u('li')) + '</ul>'
-    p.add(f'<div class="two two--form"><div>{f}</div><div>{head2(txt(H[1]))}{of(o[1], "offices")}</div></div>', None, 'block block--flush')
+    p.add(f'<div class="two two--form"><div>{f}<noscript><style>.step {{ display: grid !important; visibility: visible !important; grid-area: auto !important; }} .step-bar, .step-next {{ display: none !important; }} .send[type=submit] {{ display: block !important; }}</style></noscript></div><div>{head2(txt(H[1]))}{of(o[1], "offices")}</div></div>', None, 'block block--flush')
 
 def privacy(p):
     p.head(); d = p.m.select_one('.doc'); n = d.nav
@@ -551,8 +562,24 @@ def privacy(p):
 HUB = json.load(open(f'{HERE}/hub.json'))
 T = dict(about=about, media=media, services=services, countries=countries, news=news, partners=partners, team=team, contact=contact, privacy=privacy)
 SUB = dict(media=brand, countries=country, topics=topic, news=post)
+KIND = dict(media='Медиа', countries='Страна', topics='Тема', news='Новость')
+FIND = [['WE Media Group', '', 'Страница', '', '']]  # search.json: title, address, kind, first line, whole text
+NAV = {a['href'].strip('./'): txt(a) for a in BeautifulSoup(INDEX, 'html.parser').select('.menu-nav a')}
+def find(p):
+    m = BeautifulSoup('\n'.join(p.out), 'html.parser')
+    for e in m.select('.crumbs, .credit, .cards, .pager, .band, form, .jump, .at-meta, img'): e.decompose()
+    t = txt(soup(p.d['main']).h1); kind, sub = p.path.split('/')[0], '/' in p.path
+    if p.path == 'services':
+        for a in m.select('.sv'): FIND.append([re.sub(r'\s+', ' ', a.h2.find(string=True)).strip(), f'services/#{a["id"]}', 'Услуга', txt(a.select_one('h2').find_next('p')), txt(a)])
+    if p.path == 'team':
+        for a in m.select('.people li'): FIND.append([txt(a.h3), 'team/', 'Команда', txt(a.p), txt(a)])
+    if p.path in NAV: t = NAV[p.path]  # «Услуги», not «Что мы делаем для клиентов»
+    lead = m.select_one('.ph-lede, .lead')
+    if kind == 'countries' and sub: lead.insert(0, f'{txt(m.select_one(".facts dd"))}. ')  # the capital first
+    FIND.append([t, p.path + '/', KIND[kind] if sub else 'Страница', txt(lead) or p.d['desc'], txt(m) if p.path not in ('services', 'team', 'news') else ''])
 for path in sorted(PAGES):
     pg = Page(path)
     (SUB[path.split('/')[0]] if '/' in path else T[path])(pg)
-    pg.save()
-print(len(PAGES), 'pages')
+    pg.save(); find(pg)
+json.dump(FIND, open(f'{ROOT}/search.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print(len(PAGES), 'pages', len(FIND), 'in search')
