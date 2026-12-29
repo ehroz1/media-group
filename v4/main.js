@@ -22,31 +22,11 @@
   });
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
 
-  /* ---------- Reveal on scroll ---------- */
-  const rv = document.querySelectorAll('.rv');
-  if ('IntersectionObserver' in window && !reduce) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting) {
-          en.target.classList.add('in');
-          io.unobserve(en.target);
-        }
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    rv.forEach((el) => io.observe(el));
-  } else {
-    rv.forEach((el) => el.classList.add('in'));
-  }
-
-  /* ---------- Timeline thumb + panel motion ---------- */
+  /* ---------- Timeline thumb + media slides ---------- */
   const thumb = document.getElementById('thumb');
   const timeline = thumb.parentElement;
   const sections = Array.from(document.querySelectorAll('[data-label]'));
-  const panels = Array.from(document.querySelectorAll('.panel')).map((panel) => ({
-    panel,
-    media: panel.querySelector('.panel-media'),
-    next: panel.nextElementSibling,
-  }));
+  const slides = Array.from(document.querySelectorAll('.slide'));
 
   let ticking = false;
 
@@ -78,19 +58,13 @@
 
     if (reduce) return;
 
-    // Stuck panel: image settles from 1.06 → 1 as it arrives,
-    // then dims slightly while the next sheet slides over it.
-    for (const { panel, media, next } of panels) {
-      const r = panel.getBoundingClientRect();
-      const enter = Math.min(1, Math.max(0, 1 - r.top / vh));       // 0 → 1 while arriving
-      let cover = 0;
-      if (next) {
-        const nr = next.getBoundingClientRect();
-        cover = Math.min(1, Math.max(0, 1 - nr.top / vh));          // 0 → 1 while covered
-      }
-      media.style.setProperty('--s', (1.06 - 0.06 * enter + 0.04 * cover).toFixed(4));
-      media.style.setProperty('--dim', (0.35 * cover).toFixed(3));
-    }
+    // A stuck slide steps back slightly while the next one slides over it
+    slides.forEach((slide, i) => {
+      const next = slides[i + 1];
+      if (!next) return;
+      const cover = Math.min(1, Math.max(0, 1 - next.getBoundingClientRect().top / vh));
+      slide.firstElementChild.style.setProperty('--s', (1 - 0.08 * cover).toFixed(4));
+    });
   };
 
   const schedule = () => {

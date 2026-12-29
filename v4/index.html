@@ -69,43 +69,39 @@
   <main id="main" tabindex="-1">
 
     <!-- 01. HERO -->
-    <section class="panel" id="sec-main" data-label="Главная">
-      <div class="panel-media"><img src="./img/hero.jpg" alt="WE Media Group" width="2048" height="1152" fetchpriority="high"></div>
+    <section class="panel panel--hero" id="sec-main" data-label="Главная">
+      <img class="panel-bg" src="./img/hero.jpg" alt="" width="2048" height="1152" fetchpriority="high">
       <div class="panel-cap">
-        <div class="panel-meta"><span>Коммуникационная группа · Центральная Азия и Закавказье</span></div>
-        <h1 class="panel-title">WE Media Group</h1>
+        <p class="panel-meta">Коммуникационная группа · Центральная Азия и Закавказье</p>
+        <h1 class="hero-title">WE Media Group</h1>
       </div>
     </section>
 
-    <div class="sheet">
-      <section class="block" aria-label="О группе">
-        <div class="row">
-          <div class="r text rv">
-            <p>WE Media Group — медиакоммуникационная группа, которая 14 лет помогает брендам быть видимыми, понятными и вызывать доверие у аудитории, которая создаёт сегодняшний день и определяет будущее Центральной Азии и Закавказья: предпринимателей, лидеров мнений и профессионалов.</p>
-            <p>У нас пять собственных медиабрендов, 3 млн+ подписчиков, 40 млн+ охвата и 20 000+ контактов в email-рассылках, профессиональные комьюнити, собственная ивент-площадка WE Kitchen, локальные команды в каждой стране и представительство в США. Поэтому мы не просто размещаем рекламу, а выстраиваем коммуникацию бренда с нужными людьми: от первого контакта до репутации и лояльности.</p>
-            <div class="arrows">
-              <a class="arrow" href="https://wemedia.group/contact?who=2">Получить медиаплан</a>
-              <a class="arrow arrow--muted" href="https://wemedia.group/contact?who=1">Обсудить партнёрство</a>
-            </div>
+    <section class="block" aria-label="WE Media Group">
+      <div class="duo">
+        <p class="lead">WE Media Group — медиакоммуникационная группа, которая 14 лет помогает брендам быть видимыми, понятными и вызывать доверие у аудитории, которая создаёт сегодняшний день и определяет будущее Центральной Азии и Закавказья: предпринимателей, лидеров мнений и профессионалов.</p>
+        <div>
+          <p>У нас пять собственных медиабрендов, 3 млн+ подписчиков, 40 млн+ охвата и 20 000+ контактов в email-рассылках, профессиональные комьюнити, собственная ивент-площадка WE Kitchen, локальные команды в каждой стране и представительство в США. Поэтому мы не просто размещаем рекламу, а выстраиваем коммуникацию бренда с нужными людьми: от первого контакта до репутации и лояльности.</p>
+          <div class="arrows">
+            <a class="arrow" href="https://wemedia.group/contact?who=2">Получить медиаплан</a>
+            <a class="arrow arrow--muted" href="https://wemedia.group/contact?who=1">Обсудить партнёрство</a>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- 02. ПОЗИЦИОНИРОВАНИЕ -->
-      <section id="sec-positioning" data-label="Позиционирование">
-        <div class="wb-foot">
-          <p class="small rv">Коммуникационная группа Центральной Азии и Закавказья. Наша роль — медиапартнёр.</p>
-          <h2 class="big rv">Позиционирование</h2>
+    <!-- 02. ПОЗИЦИОНИРОВАНИЕ -->
+    <section id="sec-positioning" data-label="Позиционирование">
+      <div class="panel panel--text">
+        <img class="panel-bg" src="./img/gorod24.jpg" alt="" width="1400" height="788" loading="lazy">
+        <div class="panel-top">
+          <h2 class="panel-h">Позиционирование</h2>
+          <p class="panel-lead">Коммуникационная группа Центральной Азии и Закавказья. Наша роль — медиапартнёр.</p>
         </div>
-
-        <div class="block">
-          <div class="row">
-            <div class="r text rv">
-              <p>Мы работаем на крупных и развивающихся рынках. WE Media Group — команда лидеров, готовых брать ответственность за результат: мы превращаем историю бренда в PR, контент и события и доносим её до тех, кто принимает решения в Центральной Азии и Закавказье.</p>
-            </div>
-          </div>
-
-          <ul class="notes rv">
+      </div>
+      <div class="block">
+        <p class="lead lead--wide">Мы работаем на крупных и развивающихся рынках. WE Media Group — команда лидеров, готовых брать ответственность за результат: мы превращаем историю бренда в PR, контент и события и доносим её до тех, кто принимает решения в Центральной Азии и Закавказье.</p>
+        <ul class="notes">
             <li>
               <span class="idx">01</span>
               <h3>Медиапартнёр</h3>
@@ -122,13 +118,10 @@
               <p>Представительство The Tech в Кремниевой долине открывает стартапам региона доступ к инвесторам США, а фондам — прямой выход на регион.</p>
             </li>
           </ul>
-        </div>
-
-        <div class="block">
-          <div class="row">
-            <h3 class="label rv">Что предлагаем сейчас</h3>
-            <div class="r rv">
-              <ul class="plain">
+      </div>
+      <div class="block block--tight">
+        <div class="head"><h3 class="h">Что предлагаем сейчас</h3><a class="arrow" href="https://wemedia.group/services">Все услуги</a></div>
+        <ul class="plain">
                 <li>Видимость в ИИ</li>
                 <li>Founder story</li>
                 <li>Позиционирование в LinkedIn</li>
@@ -141,16 +134,13 @@
                 <li>Работа со СМИ</li>
                 <li>Бизнес-нетворкинг</li>
               </ul>
-              <div class="arrows"><a class="arrow" href="https://wemedia.group/services">Все услуги</a></div>
-            </div>
-          </div>
-        </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- 03. В ЦИФРАХ -->
-      <section class="block" id="sec-figures" data-label="В цифрах">
-        <h2 class="label rv">WE Media Group в цифрах</h2>
-        <div class="figs rv">
+    <!-- 03. В ЦИФРАХ -->
+    <section class="block block--tight" id="sec-figures" data-label="В цифрах">
+      <div class="head"><h2 class="h">WE Media Group в цифрах</h2></div>
+      <div class="figs">
           <div class="fig"><b>14</b><span>лет на рынке</span></div>
           <div class="fig"><b>7</b><span>стран присутствия и представительство в США</span></div>
           <div class="fig"><b>5</b><span>медиабрендов и профессиональные комьюнити</span></div>
@@ -160,72 +150,94 @@
           <div class="fig"><b>40 млн<sup>+</sup></b><span>охвата на всех площадках группы</span></div>
           <div class="fig"><b>20 000<sup>+</sup></b><span>контактов в собственных email-рассылках</span></div>
         </div>
-        <p class="foot-note rv">Площадки: Instagram, TikTok, YouTube, Telegram, Facebook, Threads, LinkedIn и собственные сайты медиа.</p>
-      </section>
+      <p class="foot-note">Площадки: Instagram, TikTok, YouTube, Telegram, Facebook, Threads, LinkedIn и собственные сайты медиа.</p>
+    </section>
 
-      <!-- 04. НАШИ МЕДИА — whiteboard gallery -->
-      <section class="wb" id="sec-media" data-label="Медиа">
-        <div class="wb-top rv">
-          <h2><a class="wb-link" href="https://wemedia.group/media">Наши медиа</a></h2>
-        </div>
-
-        <div class="wb-items">
-          <a href="https://wemedia.group/media/weproject" class="wb-item a rv">
-            <div class="pic sq"><img src="./img/weproject.jpg" alt="WEproject" width="1400" height="933" loading="lazy"></div>
-            <h3>WEproject</h3>
-            <p>Медиа о людях, которые меняют регион</p>
-            <em>Флагман группы</em>
-          </a>
-          <a href="https://wemedia.group/media/the-tech" class="wb-item b rv">
-            <div class="pic wide"><img src="./img/the-tech.jpg" alt="The Tech" width="1400" height="933" loading="lazy"></div>
-            <h3>The Tech</h3>
-            <p>Стартапы и венчурные инвестиции Центральной Азии и Закавказья</p>
-            <em>Стартапы и венчур</em>
-          </a>
-          <a href="https://wemedia.group/media/gorod24" class="wb-item c rv">
-            <div class="pic land"><img src="./img/gorod24.jpg" alt="Город 24" width="1400" height="788" loading="lazy"></div>
-            <h3>Город 24</h3>
-            <p>Астана, Алматы, Бишкек, Ташкент, Баку, Душанбе, Тбилиси</p>
-            <em>Городские медиа · 7 городов</em>
-          </a>
-          <a href="https://wemedia.group/media/office" class="wb-item d rv">
-            <div class="pic sq tile"><img src="./logos/office_black.svg" alt="OFFICE" width="470" height="91" loading="lazy"></div>
-            <h3>OFFICE</h3>
-            <p>Медиа о карьере Центральной Азии и Закавказья</p>
-            <em>Карьера</em>
-          </a>
-          <a href="https://wemedia.group/media/educational-bridge" class="wb-item e rv">
-            <div class="pic land"><img src="./img/educational-bridge.jpg" alt="Educational Bridge" width="1400" height="1400" loading="lazy"></div>
-            <h3>Educational Bridge</h3>
-            <p>Соединяет студентов региона с университетами мира</p>
-            <em>Образование</em>
-          </a>
-        </div>
-
-        <div class="wb-foot">
-          <p class="big rv">5 медиабрендов</p>
-        </div>
-      </section>
-    </div>
-
-    <!-- 05. КТО МЫ -->
-    <section class="panel" id="sec-who" data-label="Кто мы">
-      <div class="panel-media"><img src="./img/we-kitchen.jpg" alt="" width="1400" height="933" loading="lazy"></div>
-      <div class="panel-cap">
-        <h2 class="panel-title">Кто мы</h2>
+    <!-- 04. НАШИ МЕДИА: единственный анимированный блок -->
+    <section class="media" id="sec-media" data-label="Медиа">
+      <div class="block block--tight media-head">
+        <div class="head"><h2 class="h"><a href="https://wemedia.group/media">Наши медиа</a></h2><span class="head-note">5 медиабрендов</span></div>
+      </div>
+      <div class="slides">
+        <a class="slide" href="https://wemedia.group/media/weproject">
+          <div class="slide-in">
+            <img class="slide-bg" src="./img/weproject.jpg" alt="">
+            <div class="slide-cap">
+              <img class="slide-logo lg-we" src="./logos/we-project_white.svg" alt="">
+              <div class="slide-text">
+                <h3>WEproject</h3>
+                <p>Медиа о людях, которые меняют регион</p>
+                <em>Флагман группы</em>
+              </div>
+            </div>
+          </div>
+        </a>
+        <a class="slide" href="https://wemedia.group/media/the-tech">
+          <div class="slide-in">
+            <img class="slide-bg" src="./img/the-tech.jpg" alt="">
+            <div class="slide-cap">
+              <img class="slide-logo lg-tech" src="./logos/the-tech_white.svg" alt="">
+              <div class="slide-text">
+                <h3>The Tech</h3>
+                <p>Стартапы и венчурные инвестиции Центральной Азии и Закавказья</p>
+                <em>Стартапы и венчур</em>
+              </div>
+            </div>
+          </div>
+        </a>
+        <a class="slide" href="https://wemedia.group/media/gorod24">
+          <div class="slide-in">
+            <img class="slide-bg" src="./img/gorod24.jpg" alt="">
+            <div class="slide-cap">
+              <img class="slide-logo lg-g24" src="./logos/gorod24_white.svg" alt="">
+              <div class="slide-text">
+                <h3>Город 24</h3>
+                <p>Астана, Алматы, Бишкек, Ташкент, Баку, Душанбе, Тбилиси</p>
+                <em>Городские медиа · 7 городов</em>
+              </div>
+            </div>
+          </div>
+        </a>
+        <a class="slide" href="https://wemedia.group/media/office">
+          <div class="slide-in">
+            <img class="slide-bg slide-bg--right" src="./img/office.jpg" alt="">
+            <div class="slide-cap">
+              <img class="slide-logo lg-off" src="./logos/office_white.svg" alt="">
+              <div class="slide-text">
+                <h3>OFFICE</h3>
+                <p>Медиа о карьере Центральной Азии и Закавказья</p>
+                <em>Карьера</em>
+              </div>
+            </div>
+          </div>
+        </a>
+        <a class="slide" href="https://wemedia.group/media/educational-bridge">
+          <div class="slide-in">
+            <img class="slide-bg" src="./img/educational-bridge.jpg" alt="">
+            <div class="slide-cap">
+              <img class="slide-logo lg-edu" src="./logos/edubridge-logo_white.svg" alt="">
+              <div class="slide-text">
+                <h3>Educational Bridge</h3>
+                <p>Соединяет студентов региона с университетами мира</p>
+                <em>Образование</em>
+              </div>
+            </div>
+          </div>
+        </a>
       </div>
     </section>
 
-    <div class="sheet">
-      <section class="block" aria-label="Кто мы">
-        <div class="row">
-          <div class="r text rv">
-            <p>WE Media Group работает в 7 странах: в Центральной Азии (Казахстан, Кыргызстан, Таджикистан, Узбекистан) и в Закавказье (Азербайджан, Грузия, Армения). Мы открыли представительство в США и сейчас выходим на новые рынки: Китай, Юго-Восточная Азия, MENA и Европа. География группы растёт.</p>
-            <p>Мы объединяем в одной структуре четыре направления, которые обычно разнесены по разным подрядчикам:</p>
-          </div>
+    <!-- 05. КТО МЫ -->
+    <section class="block" id="sec-who" data-label="Кто мы">
+      <div class="head"><h2 class="h">Кто мы</h2></div>
+      <div class="duo duo--img">
+        <img src="./img/who.jpg" alt="" width="2000" height="1125" loading="lazy">
+        <div>
+          <p>WE Media Group работает в 7 странах: в Центральной Азии (Казахстан, Кыргызстан, Таджикистан, Узбекистан) и в Закавказье (Азербайджан, Грузия, Армения). Мы открыли представительство в США и сейчас выходим на новые рынки: Китай, Юго-Восточная Азия, MENA и Европа. География группы растёт.</p>
+          <p>Мы объединяем в одной структуре четыре направления, которые обычно разнесены по разным подрядчикам:</p>
         </div>
-
-        <ul class="notes rv" style="--cols: 4">
+      </div>
+      <ul class="notes" style="--cols: 4">
           <li>
             <span class="idx">01</span>
             <h3>Собственные медиа</h3>
@@ -247,73 +259,82 @@
             <p>Партнёрства со СМИ, инфлюенсерами и лидерами мнений, а также с технологическими хабами, фондами и институтами развития.</p>
           </li>
         </ul>
+      <p class="lead lead--wide lead--end">Благодаря этому клиент получает одну команду, которая отвечает за весь путь бренда к аудитории.</p>
+    </section>
 
-        <div class="row" style="margin-top: 110px">
-          <p class="r rv" style="font-family: var(--sans); font-size: var(--fs-m); font-weight: 520; line-height: 1.45;">Благодаря этому клиент получает одну команду, которая отвечает за весь путь бренда к аудитории.</p>
-        </div>
-      </section>
-
-      <!-- 06. ГЕОГРАФИЯ -->
-      <section class="block" id="sec-geo" data-label="География">
-        <div class="row">
-          <h2 class="label rv">География</h2>
-          <div class="r rv">
-            <div class="biglist" style="display:flex; flex-direction:column; align-items:flex-start;">
-              <a href="https://wemedia.group/countries/kazakhstan">Казахстан</a>
-              <a href="https://wemedia.group/countries/uzbekistan">Узбекистан</a>
-              <a href="https://wemedia.group/countries/kyrgyzstan">Кыргызстан</a>
-              <a href="https://wemedia.group/countries/tajikistan">Таджикистан</a>
-              <a href="https://wemedia.group/countries/azerbaijan">Азербайджан</a>
-              <a href="https://wemedia.group/countries/georgia">Грузия</a>
-              <a href="https://wemedia.group/countries/armenia">Армения</a>
-              <span class="is-soft">США</span>
-            </div>
-            <p class="foot-note" style="margin-top: 32px">Дальше: Китай, Юго-Восточная Азия, MENA, Европа</p>
-          </div>
-        </div>
-      </section>
-    </div>
+    <!-- 06. ГЕОГРАФИЯ -->
+    <section class="block block--tight" id="sec-geo" data-label="География">
+      <div class="head"><h2 class="h">География</h2></div>
+      <ul class="geo">
+        <li><a href="https://wemedia.group/countries/kazakhstan">Казахстан</a></li>
+        <li><a href="https://wemedia.group/countries/uzbekistan">Узбекистан</a></li>
+        <li><a href="https://wemedia.group/countries/kyrgyzstan">Кыргызстан</a></li>
+        <li><a href="https://wemedia.group/countries/tajikistan">Таджикистан</a></li>
+        <li><a href="https://wemedia.group/countries/azerbaijan">Азербайджан</a></li>
+        <li><a href="https://wemedia.group/countries/georgia">Грузия</a></li>
+        <li><a href="https://wemedia.group/countries/armenia">Армения</a></li>
+        <li><span>США</span></li>
+      </ul>
+      <p class="foot-note">Дальше: Китай, Юго-Восточная Азия, MENA, Европа</p>
+    </section>
 
     <!-- 07. АУДИТОРИЯ -->
-    <section class="panel" id="sec-audience" data-label="Аудитория">
-      <div class="panel-media"><img src="./img/cosmos.jpg" alt="" width="1344" height="756" loading="lazy"></div>
-      <div class="panel-cap">
-        <div class="panel-meta"><span>Наша аудитория и во что мы верим</span></div>
-        <h2 class="panel-title">Мы верим, что именно созидатели определяют мировоззрение общества.</h2>
+    <section class="block block--tight" id="sec-audience" data-label="Аудитория">
+      <div class="head"><h2 class="h">Наша аудитория и во что мы верим</h2></div>
+      <p class="say">
+        <span class="say-row"><span>Мы верим,</span> <img src="./img/hero.jpg" alt="" loading="lazy"></span>
+        <span class="say-row in-2"><span>что именно</span></span>
+        <span class="say-row"><img src="./img/we-kitchen.jpg" alt="" loading="lazy"> <span>созидатели</span></span>
+        <span class="say-row in-1"><span>определяют</span> <img src="./img/educational-bridge.jpg" alt="" loading="lazy"></span>
+        <span class="say-row"><span>мировоззрение</span></span>
+        <span class="say-row in-2"><img src="./img/gorod24.jpg" alt="" loading="lazy"> <span>общества.</span></span>
+      </p>
+      <div class="trio">
+        <p>Наша аудитория создаёт сегодняшний день и определяет будущее региона. Это предприниматели и фаундеры, руководители и лидеры мнений, эксперты и профессионалы в IT, маркетинге и HR. Это представители науки, образования, медицины и передовых технологий, те, кто определяет жизнь людей. И это молодые таланты, которые ищут, на кого равняться.</p>
+        <p>Мы верим, что именно созидатели определяют мировоззрение общества. Поэтому мы рассказываем истории людей и компаний, которые создают будущее, и помогаем брендам стать частью этого разговора: быть рядом с теми, кто принимает решения и задаёт тренды.</p>
+        <p>А ещё мы строим коммуникационный мост, который соединяет людей, сообщества, бизнес, культуры и страны, чтобы они слышали друг друга, взаимодействовали и выстраивали долгие связи.</p>
       </div>
     </section>
 
-    <div class="sheet">
-      <section class="block" aria-label="Наша аудитория и во что мы верим">
-        <div class="row">
-          <div class="r text rv">
-            <p>Наша аудитория создаёт сегодняшний день и определяет будущее региона. Это предприниматели и фаундеры, руководители и лидеры мнений, эксперты и профессионалы в IT, маркетинге и HR. Это представители науки, образования, медицины и передовых технологий, те, кто определяет жизнь людей. И это молодые таланты, которые ищут, на кого равняться.</p>
-            <p>Мы верим, что именно созидатели определяют мировоззрение общества. Поэтому мы рассказываем истории людей и компаний, которые создают будущее, и помогаем брендам стать частью этого разговора: быть рядом с теми, кто принимает решения и задаёт тренды.</p>
-            <p>А ещё мы строим коммуникационный мост, который соединяет людей, сообщества, бизнес, культуры и страны, чтобы они слышали друг друга, взаимодействовали и выстраивали долгие связи.</p>
-          </div>
-        </div>
-      </section>
+    <!-- 08. ПОЧЕМУ С НАМИ -->
+    <section class="block block--tight" id="sec-why" data-label="Почему с нами">
+      <div class="head"><h2 class="h">Почему с нами</h2></div>
+      <div class="acc">
+        <details open>
+          <summary><span class="idx">01</span><h3>Собственные медиа с доверием аудитории.</h3></summary>
+          <p>Пять медиа и профессиональные комьюнити: 3 млн+ подписчиков и 40 млн+ охвата. Бренд говорит со своей аудиторией голосом медиа, которому она доверяет.</p>
+        </details>
+        <details>
+          <summary><span class="idx">02</span><h3>Один партнёр на весь регион.</h3></summary>
+          <p>Локальные команды в 7 странах знают культуру, язык и медиаландшафт, поэтому не нужно искать подрядчика в каждой стране.</p>
+        </details>
+        <details>
+          <summary><span class="idx">03</span><h3>Сильная сеть связей в регионе.</h3></summary>
+          <p>Мы медиапартнёры IT-парков Казахстана, Узбекистана, Азербайджана и Кыргызстана, креативных кластеров и фондов культуры этих стран, венчурных фондов, государственных институтов и МФЦА. Поэтому, когда у клиента появляется задача, мы уже знаем, с кем говорить: с предпринимателями, инвесторами, лидерами мнений и профессиональным сообществом.</p>
+        </details>
+        <details>
+          <summary><span class="idx">04</span><h3>HR-бренд как отдельная экспертиза.</h3></summary>
+          <p>Свои HR-медиа и комьюнити (OFFICE, HR Кухня, карьерные каналы) помогают компаниям укреплять бренд работодателя и привлекать сильных специалистов.</p>
+        </details>
+        <details>
+          <summary><span class="idx">05</span><h3>Полный цикл в одной команде.</h3></summary>
+          <p>Креатив, производство, дистрибуция, PR, ивенты на площадке WE Kitchen и партнёрства со СМИ, инфлюенсерами и лидерами мнений.</p>
+        </details>
+        <details>
+          <summary><span class="idx">06</span><h3>14 лет опыта</h3></summary>
+          <p>работы с локальными и международными брендами.</p>
+        </details>
+        <details>
+          <summary><span class="idx">07</span><h3>Мост между рынками.</h3></summary>
+          <p>Центральная Азия, Закавказье и США, а дальше Китай, Юго-Восточная Азия, MENA и Европа.</p>
+        </details>
+      </div>
+    </section>
 
-      <!-- 08. ПОЧЕМУ С НАМИ -->
-      <section class="block" id="sec-why" data-label="Почему с нами">
-        <div class="row">
-          <h2 class="label rv">Почему с нами</h2>
-          <ol class="r reasons">
-            <li class="rv"><span class="idx">01</span><div><h3>Собственные медиа с доверием аудитории.</h3><p>Пять медиа и профессиональные комьюнити: 3 млн+ подписчиков и 40 млн+ охвата. Бренд говорит со своей аудиторией голосом медиа, которому она доверяет.</p></div></li>
-            <li class="rv"><span class="idx">02</span><div><h3>Один партнёр на весь регион.</h3><p>Локальные команды в 7 странах знают культуру, язык и медиаландшафт, поэтому не нужно искать подрядчика в каждой стране.</p></div></li>
-            <li class="rv"><span class="idx">03</span><div><h3>Сильная сеть связей в регионе.</h3><p>Мы медиапартнёры IT-парков Казахстана, Узбекистана, Азербайджана и Кыргызстана, креативных кластеров и фондов культуры этих стран, венчурных фондов, государственных институтов и МФЦА. Поэтому, когда у клиента появляется задача, мы уже знаем, с кем говорить: с предпринимателями, инвесторами, лидерами мнений и профессиональным сообществом.</p></div></li>
-            <li class="rv"><span class="idx">04</span><div><h3>HR-бренд как отдельная экспертиза.</h3><p>Свои HR-медиа и комьюнити (OFFICE, HR Кухня, карьерные каналы) помогают компаниям укреплять бренд работодателя и привлекать сильных специалистов.</p></div></li>
-            <li class="rv"><span class="idx">05</span><div><h3>Полный цикл в одной команде.</h3><p>Креатив, производство, дистрибуция, PR, ивенты на площадке WE Kitchen и партнёрства со СМИ, инфлюенсерами и лидерами мнений.</p></div></li>
-            <li class="rv"><span class="idx">06</span><div><h3>14 лет опыта</h3><p>работы с локальными и международными брендами.</p></div></li>
-            <li class="rv"><span class="idx">07</span><div><h3>Мост между рынками.</h3><p>Центральная Азия, Закавказье и США, а дальше Китай, Юго-Восточная Азия, MENA и Европа.</p></div></li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- 09. НАМ ДОВЕРЯЮТ -->
-      <section class="block" id="sec-trust" data-label="Партнёры">
-        <h2 class="label rv">Нам доверяют</h2>
-        <ul class="names rv" aria-label="Нам доверяют">
+    <!-- 09. НАМ ДОВЕРЯЮТ -->
+    <section class="block block--tight" id="sec-trust" data-label="Партнёры">
+      <div class="head"><h2 class="h">Нам доверяют</h2></div>
+      <ul class="names" aria-label="Нам доверяют">
           <li>Red Bull</li>
           <li>Visa</li>
           <li>Samsung</li>
@@ -364,30 +385,24 @@
           <li>BirBir</li>
           <li>Women in Tech</li>
         </ul>
-        <p class="foot-note rv" style="margin-top: 28px">и другие</p>
-      </section>
+      <p class="foot-note">и другие</p>
+    </section>
 
-      <!-- 10. С КЕМ МЫ РАБОТАЕМ -->
-      <section class="block" id="sec-clients" data-label="Клиенты">
-        <div class="row">
-          <h2 class="label rv">С кем мы работаем</h2>
-          <ul class="r clients">
-            <li class="rv"><span class="idx">01</span><span>Локальные компании, которым нужна видимость, репутация и доверие предпринимателей, лидеров мнений и профессионалов.</span></li>
-            <li class="rv"><span class="idx">02</span><span>Международные бренды, которые выходят на рынки Центральной Азии и Закавказья.</span></li>
-            <li class="rv"><span class="idx">03</span><span>Институты развития, фонды и госструктуры, которым нужна коммуникация с предпринимателями, профессиональным сообществом и молодёжью.</span></li>
-            <li class="rv"><span class="idx">04</span><span>Первые лица и эксперты, которым нужны личный бренд, LinkedIn и видимость в нейросетях.</span></li>
-          </ul>
-        </div>
-      </section>
+    <!-- 10. С КЕМ МЫ РАБОТАЕМ -->
+    <section class="block block--tight" id="sec-clients" data-label="Клиенты">
+      <div class="head"><h2 class="h">С кем мы работаем</h2></div>
+      <ul class="notes" style="--cols: 4">
+        <li><span class="idx">01</span><p>Локальные компании, которым нужна видимость, репутация и доверие предпринимателей, лидеров мнений и профессионалов.</p></li>
+        <li><span class="idx">02</span><p>Международные бренды, которые выходят на рынки Центральной Азии и Закавказья.</p></li>
+        <li><span class="idx">03</span><p>Институты развития, фонды и госструктуры, которым нужна коммуникация с предпринимателями, профессиональным сообществом и молодёжью.</p></li>
+        <li><span class="idx">04</span><p>Первые лица и эксперты, которым нужны личный бренд, LinkedIn и видимость в нейросетях.</p></li>
+      </ul>
+    </section>
 
-      <!-- 11. ПОСЛЕДНИЕ НОВОСТИ -->
-      <section class="block" id="sec-news" data-label="Новости">
-        <div class="r-head rv">
-          <h2 class="label">Последние новости</h2>
-          <a class="small-link" href="https://wemedia.group/news">Все новости →</a>
-        </div>
-
-        <div class="topics rv" style="margin-top: 60px">
+    <!-- 11. ПОСЛЕДНИЕ НОВОСТИ -->
+    <section class="block block--tight" id="sec-news" data-label="Новости">
+      <div class="head"><h2 class="h">Последние новости</h2><a class="arrow" href="https://wemedia.group/news">Все новости</a></div>
+      <div class="topics">
           <h3 class="label">Новости компании</h3>
           <ol>
             <li>
@@ -408,7 +423,7 @@
           </ol>
         </div>
 
-        <div class="topics rv">
+        <div class="topics">
           <h3 class="label">Новости региона по странам</h3>
           <ol>
             <li>
@@ -440,8 +455,7 @@
             </li>
           </ol>
         </div>
-      </section>
-    </div>
+    </section>
   </main>
 
   <!-- Footer -->
