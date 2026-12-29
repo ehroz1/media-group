@@ -64,6 +64,19 @@
   /* ---------- Platforms: list of accounts under each name ---------- */
   const plats = Array.from(document.querySelectorAll('.plat'));
   let platTimer = 0;
+  // Keep every list inside the content column, also while hidden: it would widen the page
+  const placePlats = () => {
+    const limit = document.querySelector('.plats').getBoundingClientRect().right;
+    plats.forEach((el) => {
+      const pop = el.querySelector('.plat-pop');
+      pop.style.marginLeft = '';
+      const over = pop.getBoundingClientRect().right - limit;
+      if (over > 1) pop.style.marginLeft = `${-Math.ceil(over)}px`;
+    });
+  };
+  placePlats();
+  window.addEventListener('resize', placePlats);
+  if (document.fonts) document.fonts.ready.then(placePlats);
   const openPlat = (target) => {
     clearTimeout(platTimer);
     plats.forEach((el) => {
