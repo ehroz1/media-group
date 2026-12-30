@@ -520,16 +520,24 @@ def partners(p):
     p.add(head2(txt(s.h2)) + '<ul class="notes" style="--cols: 4">' + ''.join(f'<li><p>{inner(l)}</p></li>' for l in s('li')) + '</ul>', None)
     band(p, S[3])
 
+TEAM_PHOTO = 'img/photo/team'  # a real photo of the team: -720 and -1200, 3:2
+
 def team(p):
-    p.head()
-    for i, s in enumerate(x for x in p.m('section') if x.select('.person')):
-        r = ''
-        for d in s.select('.person'):
-            P = d('p')
-            r += (f'<li>{img(d.img["src"][5:], p.base, txt(d.h3), lazy=i > 0)}<h3>{txt(d.h3)}</h3><p>{inner(P[0])}</p>' + (f'<p class="role">{inner(P[1])}</p>' if len(P) > 1 else '') + '</li>')
-        p.add(head2(txt(s.h2)) + f'<ul class="people">{r}</ul>', txt(s.h2))
-    for s in p.m('section'):
-        if 'cta-band' in s.get('class', []): band(p, s)
+    S = {s['id']: s for s in p.m('section')}; h = p.m.select_one('.page-head')
+    join = lambda e: f'<div class="arrows btns">{str(e.select_one(".join")).replace("join", "arrow")}</div>'
+    p.add(f'<nav class="crumbs" aria-label="Навигационная цепочка">{inner(h.select_one(".crumbs")).replace(" / ", " <span>/</span> ")}</nav>\n'
+          f'<div class="tm-head"><img src="{p.base}{TEAM_PHOTO}-1200.webp" srcset="{p.base}{TEAM_PHOTO}-720.webp 720w, {p.base}{TEAM_PHOTO}-1200.webp 1280w" sizes="(max-width: 860px) 100vw, 48vw" alt="Команда WE Media Group" width="1280" height="853" fetchpriority="high">'
+          f'<div><h1 class="tm-title">{nb(inner(h.h1))}</h1><p class="lead">{inner(h.select_one(".lede"))}</p>{join(h)}</div></div>', 'Команда', 'ph')
+    s = S['people']; r = ''
+    for i, d in enumerate(s.select('.person')):
+        P = d('p')
+        r += (f'<li>{img(d.img["src"][5:], p.base, txt(d.h3), lazy=i > 3)}<h3>{txt(d.h3)}</h3><p>{inner(P[0])}</p>' + (f'<p class="role">{inner(P[1])}</p>' if len(P) > 1 else '') + '</li>')
+    p.add(head2(txt(s.h2)) + f'<ul class="people">{r}</ul>', 'Люди', 'block', 'people')
+    s = S['philosophy']; P = [inner(x) for x in s('p')]
+    p.add(head2(txt(s.h2)) + f'<p class="lead tm-lead">{P[0]}</p><div class="duo tm-duo"><p>{P[1]}</p><p>{P[2]}</p></div>', 'Философия', id='philosophy')
+    s = S['culture']; p.add(head2(txt(s.h2)) + notes(s.ul), 'Культура', id='culture')
+    s = S['where']; p.add(head2(txt(s.h2)) + rows(s.ul, 'rows--split'), 'Направления', id='where')
+    s = S['join']; p.add(f'<h2 class="band-text">{nb(txt(s.h2))}</h2>\n<p class="lead tm-call">{inner(s.p)}</p>{join(s)}', None, 'band', 'join')
 
 def contact(p):
     p.head(); f = p.m.form; o = p.m.select('.offices'); H = p.m('h2')

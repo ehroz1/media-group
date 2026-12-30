@@ -308,11 +308,18 @@
 
 /* ---------- Team ---------- */
 
-.people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px var(--m); }
-.people img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; background: #eee; }
-.people h3 { margin: 16px 0 4px; font-family: var(--sans); font-size: var(--fs-m); font-weight: 520; line-height: 1.25; }
-.people p { line-height: 1.4; }
-.people .role { margin-top: 4px; font-family: var(--sans); font-size: var(--fs-xs); color: var(--gray); }
+.tm-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px var(--m); margin-top: 28px; }
+.tm-head img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.tm-title { margin-left: -0.04em; font-family: var(--sans); font-size: clamp(34px, min(4.4vw, 8.2svh), 76px); font-weight: 520; line-height: 1.04; letter-spacing: -0.035em; }
+.tm-head .lead { margin-top: 24px; }
+.tm-head .btns, .band .tm-call + .btns { margin-top: 32px; }
+.tm-lead { max-width: 30em; }
+.tm-duo { margin-top: 48px; }
+.tm-duo p + p { margin-top: 0; }
+.page-team .ph { padding: 104px var(--m) 72px; }
+.tm-call { margin-top: 24px; }
+.rows--split li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: baseline; gap: 4px var(--m); padding: 22px 0; }
+.rows--split b { font-family: var(--sans); font-size: var(--fs-m); font-weight: 520; line-height: 1.25; }
 
 /* ---------- Contacts ---------- */
 
@@ -420,7 +427,6 @@
 
 @media (max-width: 1100px) {
   .cards ol[style*="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cities { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -478,9 +484,10 @@
   .pg { padding: 18px 0 64px; }
   .logos--hub { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
   .logos--hub li { justify-content: flex-start; }
-  .people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
-  .people h3 { margin-top: 12px; }
-  .people p { font-size: 15px; }
+  .page-team .ph { padding: 128px var(--m) 72px; }
+  .tm-head { grid-template-columns: minmax(0, 1fr); }
+  .tm-duo p + p { margin-top: 0; }
+  .rows--split li { grid-template-columns: minmax(0, 1fr); padding: 18px 0; }
   .step { gap: 20px 16px; }
   .step > label { grid-column: 1 / -1; }
   .step:not(.is-on) { display: none; }
