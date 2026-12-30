@@ -520,13 +520,13 @@ def partners(p):
     p.add(head2(txt(s.h2)) + '<ul class="notes" style="--cols: 4">' + ''.join(f'<li><p>{inner(l)}</p></li>' for l in s('li')) + '</ul>', None)
     band(p, S[3])
 
-TEAM_PHOTO = 'img/photo/team'  # a real photo of the team: -720 and -1200, 3:2
+TEAM_PHOTO = 'img/photo/team'  # a real photo of the team: -720 and -1600, 3:2
 
 def team(p):
     S = {s['id']: s for s in p.m('section')}; h = p.m.select_one('.page-head')
     join = lambda e: f'<div class="arrows btns">{str(e.select_one(".join")).replace("join", "arrow")}</div>'
     p.add(f'<nav class="crumbs" aria-label="Навигационная цепочка">{inner(h.select_one(".crumbs")).replace(" / ", " <span>/</span> ")}</nav>\n'
-          f'<div class="tm-head"><img src="{p.base}{TEAM_PHOTO}-1200.webp" srcset="{p.base}{TEAM_PHOTO}-720.webp 720w, {p.base}{TEAM_PHOTO}-1200.webp 1280w" sizes="(max-width: 860px) 100vw, 48vw" alt="Команда WE Media Group" width="1280" height="853" fetchpriority="high">'
+          f'<div class="tm-head"><img src="{p.base}{TEAM_PHOTO}-1600.webp" srcset="{p.base}{TEAM_PHOTO}-720.webp 720w, {p.base}{TEAM_PHOTO}-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 48vw" alt="Команда WE Media Group" width="1600" height="1067" fetchpriority="high">'
           f'<div><h1 class="tm-title">{nb(inner(h.h1))}</h1><p class="lead">{inner(h.select_one(".lede"))}</p>{join(h)}</div></div>', 'Команда', 'ph')
     s = S['people']; r = ''
     for i, d in enumerate(s.select('.person')):
