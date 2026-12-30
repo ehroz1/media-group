@@ -8,7 +8,10 @@
   const openBtn = document.getElementById('menu-toggle');
   const closeBtn = document.getElementById('menu-close');
 
+  // While the menu is open, Tab stays in it; the search dialog opens from the menu, so it is left alone
+  const behind = Array.from(document.body.children).filter((el) => el !== menu && !el.matches('script, dialog'));
   const setMenu = (open) => {
+    behind.forEach((el) => { el.inert = open; });
     menu.classList.toggle('is-open', open);
     menu.setAttribute('aria-hidden', String(!open));
     openBtn.setAttribute('aria-expanded', String(open));
@@ -362,9 +365,20 @@
       else { field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby'); }
       return !text;
     };
+    // A hint moves everything below it, so during a press it waits: the press must land where it was aimed
+    let pressed = false;
+    const late = new Set();
+    document.addEventListener('mousedown', () => { pressed = true; }, true);
+    document.addEventListener('mouseup', () => {
+      pressed = false;
+      setTimeout(() => { late.forEach(check); late.clear(); }, 50); // after the click
+    }, true);
     wrong.forEach((_, field) => {
       // Speak up only after the person has left a filled field; clear the hint as soon as it is right
-      field.addEventListener('blur', () => { if (field !== consent && field.value.trim()) check(field); });
+      field.addEventListener('blur', () => {
+        if (field === consent || !field.value.trim()) return;
+        if (pressed) late.add(field); else check(field);
+      });
       field.addEventListener(field === consent ? 'change' : 'input', () => { if (field.hasAttribute('aria-invalid')) check(field); });
     });
 
